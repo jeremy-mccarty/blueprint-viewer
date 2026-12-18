@@ -191,6 +191,35 @@ class MainWindow(QMainWindow):
             theme_menu.addAction(a)
         self.apply_theme(theme.current())
 
+        reset = QAction("Reset layout", self)
+        reset.triggered.connect(self.reset_layout)
+        view_menu.addAction(reset)
+        for obj, name in ((self.input_dock, "inputDock"), (self.details, "detailsDock"), (self.code_panel, "codeDock"),
+                          (self.compiler, "compilerDock"), (bar, "mainToolBar")):
+            obj.setObjectName(name)
+        self._default_geometry, self._default_state = self.saveGeometry(), self.saveState()
+        combo = self.code_panel.combo
+        idx = combo.findData(self.settings.value("dialect", "cpp"))
+        combo.setCurrentIndex(max(0, idx))
+        combo.currentIndexChanged.connect(lambda _i: self.settings.setValue("dialect", combo.currentData()))
+        geo, state = self.settings.value("geometry"), self.settings.value("state")
+        if geo:
+            self.restoreGeometry(geo)
+        if state:
+            self.restoreState(state)  # docks, tab order and the active Details/Code tab
+
+    def reset_layout(self):
+        self.restoreGeometry(self._default_geometry)
+        self.restoreState(self._default_state)
+        for dock in (self.input_dock, self.details, self.code_panel, self.compiler):
+            dock.show()
+        self.details.raise_()
+
+    def closeEvent(self, event):
+        self.settings.setValue("geometry", self.saveGeometry())
+        self.settings.setValue("state", self.saveState())
+        super().closeEvent(event)
+
     def apply_theme(self, th):
         app = QApplication.instance()
         if app and app.style().objectName().lower() != "fusion":
