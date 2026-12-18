@@ -33,6 +33,21 @@ BASE = {
     # optional visuals (0 = off)
     "header.gradient": 0, "shadow.dx": 0, "shadow.dy": 0, "shadow.blur": 0, "select.glow": 0,
     "hover.color": "#ffffff", "pin.shape": "circle", "pin.hollow": 1, "wire.glow": 0, "wire.glow_width": 6,
+    # code panel (Visual Studio 2022 Dark)
+    "syntax.keyword": "#569CD6",
+    "syntax.control": "#D8A0DF",
+    "syntax.type": "#4EC9B0",
+    "syntax.function": "#DCDCAA",
+    "syntax.string": "#D69D85",
+    "syntax.number": "#B5CEA8",
+    "syntax.comment": "#57A64A",
+    "syntax.macro": "#BD63C5",
+    "syntax.enum": "#B8D7A3",
+    "syntax.bracket.0": "#FFD700",
+    "syntax.bracket.1": "#DA70D6",
+    "syntax.bracket.2": "#179FFF",
+    "code.fg": "#D4D4D4",
+    "code.bg": "#1E1E1E",
     "comment.fill": "#266EA8FF", "comment.border": "#806EA8FF", "comment.text": "#EAF2FF", "comment.title_h": 26,
 }
 

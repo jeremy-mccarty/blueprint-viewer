@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QTextEdit, QDockWidget, QHB
 from app import theme
 from app.codegen import dialects, fmt
 from app.codegen.walker import generate_with_map
+from app.ui.syntax import CodeHighlighter
 
 
 class CodePanel(QDockWidget):
@@ -38,6 +39,9 @@ class CodePanel(QDockWidget):
         self.edit.setReadOnly(True)
         self.edit.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.edit.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
+        self.highlighter = CodeHighlighter(self.edit.document(), "cpp")
+        theme.bus.changed.connect(self.apply_code_theme)
+        self.apply_code_theme()
         lay.addLayout(row)
         lay.addWidget(self.edit)
         self.setWidget(box)
@@ -47,6 +51,11 @@ class CodePanel(QDockWidget):
         self.copy_btn.clicked.connect(self.copy)
         self.edit.cursorPositionChanged.connect(self._cursor_moved)
 
+    def apply_code_theme(self):
+        t = theme.current()
+        self.edit.setStyleSheet(f"QPlainTextEdit {{ background: {t.get('code.bg')}; color: {t.get('code.fg')}; }}")
+        self.highlighter.recolor()
+
     def set_graph(self, graph):
         self.graph = graph
         self.refresh()
@@ -55,6 +64,7 @@ class CodePanel(QDockWidget):
         if self.graph is None:
             self.edit.setPlainText("")
             return
+        self.highlighter.set_dialect(self.combo.currentData())
         dialects.set_brace_style(self.style_combo.currentData())
         self.style_combo.setEnabled(self.combo.currentData() != "verse")
         try:

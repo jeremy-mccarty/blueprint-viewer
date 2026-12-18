@@ -29,6 +29,9 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
   loops, Cast -> `if (auto* X = Cast<T>(Obj))`, Delay -> latent note (`Sleep()` in AngelScript/Verse), unsupported
   nodes -> one `// TODO: <Title> (<kind>)` line. If `clang-format` is on PATH, a "clang-format" checkbox formats the C++
   through it (`BreakBeforeBraces` follows the selected style, 4 spaces); built-in output is the fallback.
+- Code panel is syntax-highlighted in Visual Studio Dark colors (keywords, types, functions, strings, numbers,
+  enum members, Unreal macros) with bracket-pair coloring that follows nesting across wrapped lines; the colors are
+  `syntax.*` tokens in `app/themes/editor.json`.
 - Click a node to highlight the code lines it produced; click a code line to select its node.
 - Window layout, code dialect and brace style are remembered (View > Reset layout restores defaults).
 - Export the graph as PNG or SVG; recent snippets under File > Recent.

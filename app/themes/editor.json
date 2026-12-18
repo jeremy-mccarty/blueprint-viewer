@@ -84,6 +84,20 @@
   "primary": "#0F6FDA",
   "tab.accent": "#0A84FF",
   "header.struct": "#1F6B63",
-  "pin.inset": 16
+  "pin.inset": 16,
+  "syntax.keyword": "#569CD6",
+  "syntax.control": "#D8A0DF",
+  "syntax.type": "#4EC9B0",
+  "syntax.function": "#DCDCAA",
+  "syntax.string": "#D69D85",
+  "syntax.number": "#B5CEA8",
+  "syntax.comment": "#57A64A",
+  "syntax.macro": "#BD63C5",
+  "syntax.enum": "#B8D7A3",
+  "syntax.bracket.0": "#FFD700",
+  "syntax.bracket.1": "#DA70D6",
+  "syntax.bracket.2": "#179FFF",
+  "code.fg": "#D4D4D4",
+  "code.bg": "#1E1E1E"
  }
 }
