@@ -77,6 +77,8 @@
   "hover": "#E2DCC8",
   "primary": "#1F6FB5",
   "tab.accent": "#1F6FB5",
-  "panel.alt": "#EFEADB"
+  "panel.alt": "#EFEADB",
+  "node.subtitle": "#5A6B7E",
+  "overlay.text": "#141B2A41"
  }
 }

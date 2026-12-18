@@ -13,6 +13,7 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 ## Features
 
 - Paste Unreal Engine Blueprint or Material text exports and see them as a node graph.
+- UE5-editor look (Editor theme): tabbed graph with breadcrumb, Details panel for the selected node, Compiler Results (parse warnings), status bar, comment bubbles/boxes, compact variable pills.
 - Unreal-style nodes: colored headers, inputs left, outputs right, exec triangles and typed data pins, bezier wires.
 - Drag nodes (wires follow), zoom with the mouse wheel, pan by dragging empty space, `F` to fit.
 - Comment boxes, node hover/selection highlights, and a minimap.
