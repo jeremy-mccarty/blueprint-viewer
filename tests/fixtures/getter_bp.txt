@@ -1,0 +1,28 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_0"
+   VariableReference=(MemberName="Health",bSelfContext=True)
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=A1,PinName="Health",Direction="EGPD_Output",PinType.PinCategory="real",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_0 B3),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_1"
+   VariableReference=(MemberName="VeryLongVariableNameForPillWidth",MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'")
+   NodePosX=0
+   NodePosY=100
+   CustomProperties Pin (PinId=C1,PinName="self",PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject=Actor,LinkedTo=(K2Node_Event_0 E2),PersistentGuid=0,)
+   CustomProperties Pin (PinId=C2,PinName="VeryLongVariableNameForPillWidth",Direction="EGPD_Output",PinType.PinCategory="int",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0"
+   EventReference=(MemberName="ReceiveBeginPlay")
+   NodePosX=-300
+   NodePosY=100
+   CustomProperties Pin (PinId=E1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PersistentGuid=0,)
+   CustomProperties Pin (PinId=E2,PinName="Owner",Direction="EGPD_Output",PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_VariableGet_1 C1),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0"
+   FunctionReference=(MemberName="PrintString")
+   NodePosX=350
+   NodePosY=0
+   CustomProperties Pin (PinId=B1,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PersistentGuid=0,)
+   CustomProperties Pin (PinId=B2,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PersistentGuid=0,)
+   CustomProperties Pin (PinId=B3,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_VariableGet_0 A1),PersistentGuid=0,)
+End Object

@@ -1,0 +1,40 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0"
+   EventReference=(MemberName="ReceiveBeginPlay")
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=E1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Knot_0 K1),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Knot Name="K2Node_Knot_0"
+   NodePosX=250
+   NodePosY=20
+   CustomProperties Pin (PinId=K1,PinName="InputPin",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Event_0 E1),PersistentGuid=0,)
+   CustomProperties Pin (PinId=K2,PinName="OutputPin",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_IfThenElse_0 I1),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_IfThenElse Name="K2Node_IfThenElse_0"
+   NodePosX=450
+   NodePosY=0
+   CustomProperties Pin (PinId=I1,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Knot_0 K2),PersistentGuid=0,)
+   CustomProperties Pin (PinId=I2,PinName="Condition",PinType.PinCategory="bool",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,DefaultValue="false",LinkedTo=(K2Node_Knot_1 N2),PersistentGuid=0,)
+   CustomProperties Pin (PinId=I3,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_0 P1),PersistentGuid=0,)
+   CustomProperties Pin (PinId=I4,PinName="else",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_0"
+   VariableReference=(MemberName="bReady",bSelfContext=True)
+   NodePosX=0
+   NodePosY=150
+   CustomProperties Pin (PinId=V1,PinName="bReady",Direction="EGPD_Output",PinType.PinCategory="bool",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Knot_1 N1),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Knot Name="K2Node_Knot_1"
+   NodePosX=250
+   NodePosY=170
+   CustomProperties Pin (PinId=N1,PinName="InputPin",PinType.PinCategory="bool",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_VariableGet_0 V1),PersistentGuid=0,)
+   CustomProperties Pin (PinId=N2,PinName="OutputPin",Direction="EGPD_Output",PinType.PinCategory="bool",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_IfThenElse_0 I2),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0"
+   FunctionReference=(MemberName="PrintString")
+   NodePosX=750
+   NodePosY=0
+   CustomProperties Pin (PinId=P1,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_IfThenElse_0 I3),PersistentGuid=0,)
+   CustomProperties Pin (PinId=P2,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PersistentGuid=0,)
+   CustomProperties Pin (PinId=P3,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,DefaultValue="via knot",PersistentGuid=0,)
+End Object
