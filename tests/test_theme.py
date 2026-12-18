@@ -163,3 +163,10 @@ def test_window_theme_menu_and_persistence(qtbot):
     theme.set_theme(last)
     assert w.settings.value("theme") == last
     assert last in w.styleSheet() or theme.themes()[last].tokens["accent"] in w.styleSheet()
+
+
+@pytest.mark.parametrize("f", FILES, ids=lambda f: f.stem)
+def test_theme_has_no_unknown_keys(f):
+    """Typo guard: every token a theme sets must exist in BASE (themes may omit optional ones)."""
+    tokens = json.loads(f.read_text())["tokens"]
+    assert sorted(set(tokens) - set(theme.BASE)) == []
