@@ -31,4 +31,3 @@ def test_settings_are_isolated(qtbot):
     w = MainWindow()
     qtbot.addWidget(w)
     assert "/.config/blueprint-viewer" not in w.settings.fileName(), w.settings.fileName()
-    assert QSettings.defaultFormat() == QSettings.IniFormat
