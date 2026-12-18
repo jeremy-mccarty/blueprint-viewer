@@ -72,3 +72,10 @@ def incoming(graph: BlueprintGraph, node: Node, pin: Pin) -> Edge | None:
 
 def outgoing(graph: BlueprintGraph, node: Node, pin: Pin) -> list[Edge]:
     return [e for e in resolve_links(graph) if e.src_node is node and e.src_pin is pin]
+
+
+def unresolved(graph: BlueprintGraph) -> list:
+    """[(node, pin, link_string)] for links that point at nothing."""
+    index = build_index(graph)
+    return [(n, p, link) for n in graph.nodes for p in n.pins for link in p.pending_links
+            if _lookup(graph, index, link) is None]

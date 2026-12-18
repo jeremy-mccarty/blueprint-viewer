@@ -73,6 +73,10 @@
   "comment.fill": "#40FFF3B0",
   "comment.border": "#B7860B",
   "comment.text": "#5A4300",
-  "comment.title_h": 22
+  "comment.title_h": 22,
+  "hover": "#E2DCC8",
+  "primary": "#1F6FB5",
+  "tab.accent": "#1F6FB5",
+  "panel.alt": "#EFEADB"
  }
 }

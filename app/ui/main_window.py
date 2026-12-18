@@ -1,19 +1,34 @@
+import re
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt
-from PySide6.QtGui import QAction, QIcon, QActionGroup, QGuiApplication
-from PySide6.QtWidgets import (QDockWidget, QFileDialog, QHBoxLayout, QMainWindow, QLineEdit,
+from PySide6.QtCore import QPointF
+from PySide6.QtGui import QPainter, QPixmap, QPen, QAction, QIcon, QActionGroup, QGuiApplication
+from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayout, QLabel, QTabWidget, QToolButton, QMainWindow, QLineEdit,
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
 from app import theme
 from app.blueprint.titles import node_title
 from app.blueprint.parser import parse_blueprint_text
 from app.ui.code_panel import CodePanel
+from app.ui.panels import CompilerPanel, DetailsPanel
 from app.services import recent
 from app.services.export import export_svg
 from app.scene.node_item import NodeItem
 from app.scene.scene import GraphScene
 from app.scene.view import GraphView
+
+
+def search_icon(color) -> QIcon:
+    pm = QPixmap(16, 16)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(QPen(color, 1.6))
+    p.drawEllipse(QPointF(6.5, 6.5), 4.5, 4.5)
+    p.drawLine(QPointF(10, 10), QPointF(14, 14))
+    p.end()
+    return QIcon(pm)
 
 
 class MainWindow(QMainWindow):
@@ -26,7 +41,31 @@ class MainWindow(QMainWindow):
             self.setWindowIcon(QIcon(str(icon)))
         self.scene = GraphScene(self)
         self.view = GraphView(self.scene)
-        self.setCentralWidget(self.view)
+        self.tabs = QTabWidget()
+        self.tabs.setTabsClosable(True)
+        page = QWidget()
+        page_lay = QVBoxLayout(page)
+        page_lay.setContentsMargins(0, 0, 0, 0)
+        page_lay.setSpacing(0)
+        crumbs = QWidget()
+        crumb_lay = QHBoxLayout(crumbs)
+        crumb_lay.setContentsMargins(8, 4, 8, 4)
+        self.back_btn = QToolButton(text="\u25C0")
+        self.back_btn.setToolTip("Fit to view")
+        self.back_btn.clicked.connect(self.view.fit)
+        self.fwd_btn = QToolButton(text="\u25B6")
+        self.fwd_btn.setToolTip("Reset zoom to 100%")
+        self.fwd_btn.clicked.connect(self.view.reset_zoom)
+        self.crumb = QLabel("Blueprint  \u203A  Event Graph")
+        self.crumb.setProperty("crumb", True)
+        for wdg in (self.back_btn, self.fwd_btn, self.crumb):
+            crumb_lay.addWidget(wdg)
+        crumb_lay.addStretch(1)
+        page_lay.addWidget(crumbs)
+        page_lay.addWidget(self.view, 1)
+        self.tabs.addTab(page, "Event Graph")
+        self.tabs.tabCloseRequested.connect(lambda _i: None)  # single graph: close is cosmetic
+        self.setCentralWidget(self.tabs)
 
         self.text = QPlainTextEdit()
         self.text.setPlaceholderText("Paste Unreal Blueprint text here")
@@ -38,6 +77,7 @@ class MainWindow(QMainWindow):
         for label, slot in (("Render", self.render), ("Paste && Render", self.paste_and_render),
                             ("Clear", self.text.clear)):
             b = QPushButton(label)
+            b.setProperty("primary", label == "Render")
             b.clicked.connect(slot)
             row.addWidget(b)
         lay.addLayout(row)
@@ -45,7 +85,18 @@ class MainWindow(QMainWindow):
         self.input_dock.setWidget(box)
         self.addDockWidget(Qt.LeftDockWidgetArea, self.input_dock)
         self.code_panel = CodePanel(self)
-        self.addDockWidget(Qt.RightDockWidgetArea, self.code_panel)
+        self.details = DetailsPanel(self)
+        self.addDockWidget(Qt.RightDockWidgetArea, self.details)
+        self.tabifyDockWidget(self.details, self.code_panel)
+        self.details.raise_()
+        self.compiler = CompilerPanel(self)
+        self.addDockWidget(Qt.BottomDockWidgetArea, self.compiler)
+        self.compiler.setMaximumHeight(160)
+        self.scene.selectionChanged.connect(self.on_selection)
+        self.view.zoom_changed.connect(lambda _z: self.update_status())
+        self.status_label = QLabel()
+        self.statusBar().addPermanentWidget(self.status_label)
+        self.graph = None
 
         self.settings = QSettings("blueprint-viewer", "app")
         saved = self.settings.value("theme", "")
@@ -89,6 +140,7 @@ class MainWindow(QMainWindow):
         bar.addAction(self.clip_action)
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search nodes")
+        self.search_action = self.search.addAction(QIcon(), QLineEdit.LeadingPosition)
         self.search.setClearButtonEnabled(True)
         self.search.setMaximumWidth(220)
         self.search.textChanged.connect(self.apply_search)
@@ -100,7 +152,7 @@ class MainWindow(QMainWindow):
         self.addAction(focus_search)
         self._last_clip = ""
         QGuiApplication.clipboard().dataChanged.connect(self.check_clipboard)
-        for dock in (self.input_dock, self.code_panel):
+        for dock in (self.input_dock, self.details, self.code_panel, self.compiler):
             view_menu.addAction(dock.toggleViewAction())
         theme_menu = view_menu.addMenu("Theme")
         group = QActionGroup(self)
@@ -113,13 +165,35 @@ class MainWindow(QMainWindow):
         self.apply_theme(theme.current())
 
     def apply_theme(self, th):
+        app = QApplication.instance()
+        if app and app.style().objectName().lower() != "fusion":
+            app.setStyle("Fusion")  # once; palette below is per-window so other windows stay cheap
+        self.setPalette(theme.palette(th))
         self.setStyleSheet(theme.build_qss(th))
+        self.search_action.setIcon(search_icon(th.color("text.dim")))
+        self.update_status()
         self.settings.setValue("theme", theme.current_id())
         self.scene.update()
         self.view.viewport().update()
 
+    def on_selection(self):
+        sel = [i for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
+        self.details.show_node(sel[0].node if len(sel) == 1 else None)
+        self.update_status()
+
+    def update_status(self):
+        g = getattr(self, "graph", None)
+        sel = [i.node for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
+        parts = [f"{len(g.nodes)} nodes" if g else "no graph", f"Zoom {round(self.view.zoom * 100)}%",
+                 f"Theme: {theme.current().name}"]
+        if sel:
+            parts.append("Selected: " + (node_title(sel[0]) if len(sel) == 1 else f"{len(sel)} nodes"))
+        self.status_label.setText("   |   ".join(parts))
+
     def render(self):
-        graph = parse_blueprint_text(self.text.toPlainText())
+        text = self.text.toPlainText()
+        graph = parse_blueprint_text(text)
+        self.compiler.show_results(graph, text, len(re.findall(r"(?m)^Begin Object", text)))
         self.scene.load_graph(graph)
         self.graph = graph
         self.code_panel.set_graph(graph)

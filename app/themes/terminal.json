@@ -6,7 +6,7 @@
   "panel.fg": "#B8E6B0",
   "panel.border": "#24352B",
   "accent": "#FFD166",
-  "accent.fg": "#101010",
+  "accent.fg": "#0A0E0B",
   "text.dim": "#5F7D68",
   "input.bg": "#070A08",
   "input.fg": "#B8E6B0",
@@ -72,6 +72,10 @@
   "comment.fill": "#14FFD166",
   "comment.border": "#80FFD166",
   "comment.text": "#FFD166",
-  "comment.title_h": 16
+  "comment.title_h": 16,
+  "hover": "#16201A",
+  "primary": "#2A5C3A",
+  "tab.accent": "#FFD166",
+  "panel.alt": "#0F1511"
  }
 }

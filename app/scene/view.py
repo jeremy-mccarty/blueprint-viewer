@@ -1,4 +1,4 @@
-from PySide6.QtCore import QRectF, Qt
+from PySide6.QtCore import QRectF, Qt, Signal
 from PySide6.QtGui import QFont, QPainter
 
 import math
@@ -10,6 +10,8 @@ from app.scene.minimap import MiniMap
 
 
 class GraphView(QGraphicsView):
+    zoom_changed = Signal(float)
+
     def __init__(self, scene, parent=None):
         super().__init__(scene, parent)
         self.setRenderHint(QPainter.Antialiasing)
@@ -25,6 +27,7 @@ class GraphView(QGraphicsView):
         factor = new / self.zoom
         self.zoom = new
         self.scale(factor, factor)
+        self.zoom_changed.emit(self.zoom)
 
     def fit(self):
         rect = self.scene().itemsBoundingRect()
@@ -32,6 +35,7 @@ class GraphView(QGraphicsView):
             return
         self.fitInView(rect.adjusted(-40, -40, 40, 40), Qt.KeepAspectRatio)
         self.zoom = self.transform().m11()
+        self.zoom_changed.emit(self.zoom)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -60,3 +64,8 @@ class GraphView(QGraphicsView):
         p.drawText(self.viewport().rect().adjusted(0, 10, -16, 0), Qt.AlignRight | Qt.AlignTop,
                    f"Zoom {self.zoom_level()}")
         p.end()
+
+    def reset_zoom(self):
+        self.resetTransform()
+        self.zoom = 1.0
+        self.zoom_changed.emit(1.0)
