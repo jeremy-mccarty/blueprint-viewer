@@ -22,6 +22,8 @@ class Node:
     y: int = 0
     pins: List[Pin] = field(default_factory=list)
     width: int = 120
+    subtitle: str = ""            # e.g. 'Target is Scene Component'
+    comment: str = ""             # node comment bubble text
     height: int = 0               # only set for comment boxes
 
 @dataclass

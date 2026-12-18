@@ -25,7 +25,7 @@ class MiniMap(QGraphicsView):
 
     def place(self):
         vp = self.main.viewport()
-        self.move(vp.width() - self.W - self.MARGIN, vp.height() - self.H - self.MARGIN)
+        self.move(self.MARGIN, vp.height() - self.H - self.MARGIN)
 
     def refit(self, *_):
         rect = self.scene().itemsBoundingRect()

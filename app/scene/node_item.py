@@ -29,7 +29,8 @@ class NodeItem(QGraphicsObject):
     def boundingRect(self):
         w, h = self.size
         m = self.MARGIN
-        return QRectF(-m, -m, w + 2 * m, h + 2 * m)
+        top = m + (22 if self.node.comment else 0)
+        return QRectF(-m, -top, w + 2 * m, h + m + top)
 
     def hot(self) -> bool:
         return self.hovered or self.isSelected()
@@ -77,10 +78,12 @@ class NodeItem(QGraphicsObject):
     def paint(self, painter, option, widget=None):
         t = theme.current()
         w, h = self.size
-        hh, rh = layout.metrics()
+        hh, rh = layout.header_height(self.node), layout.metrics()[1]
         radius = float(t.get("node.radius"))
         painter.setRenderHint(painter.RenderHint.Antialiasing)
         body = QRectF(0, 0, w, h)
+        if layout.is_pill(self.node):
+            return self._paint_pill(painter, t, body)
         self._paint_shadow(painter, t, body, radius)
         if self.isSelected():
             self._paint_glow(painter, t, body, radius)
@@ -91,13 +94,22 @@ class NodeItem(QGraphicsObject):
         painter.setPen(Qt.NoPen)
         head = t.header_for(self.kind)
         if int(t.get("header.gradient")):
-            grad = QLinearGradient(0, 0, 0, hh)
-            grad.setColorAt(0, head.lighter(125))
-            grad.setColorAt(1, head)
+            horiz = int(t.get("header.horizontal"))
+            grad = QLinearGradient(0, 0, w if horiz else 0, 0 if horiz else hh)
+            if horiz:  # UE: full color fading toward the right
+                fade = QColor(head)
+                fade.setAlpha(60)
+                grad.setColorAt(0, head)
+                grad.setColorAt(1, fade)
+            else:
+                grad.setColorAt(0, head.lighter(125))
+                grad.setColorAt(1, head)
             painter.setBrush(grad)
         else:
             painter.setBrush(head)
         painter.drawRoundedRect(QRectF(1, 1, w - 2, hh), radius - 1, radius - 1)
+        if self.node.comment:
+            self._paint_bubble(painter, t)
         font = layout.node_font()
         painter.setFont(font)
         painter.setPen(t.color("header.text"))
@@ -105,7 +117,17 @@ class NodeItem(QGraphicsObject):
         bold.setBold(True)
         painter.setFont(bold)
         painter.drawText(QRectF(layout.PAD, 0, w - 2 * layout.PAD, hh),
-                         Qt.AlignVCenter | Qt.AlignLeft, node_title(self.node))
+                         Qt.AlignVCenter | Qt.AlignLeft if not self.node.subtitle else Qt.AlignTop | Qt.AlignLeft,
+                         node_title(self.node))
+        if self.node.subtitle:
+            small = QFont(font)
+            small.setItalic(True)
+            small.setPointSizeF(max(5.5, font.pointSizeF() - 2))
+            painter.setFont(small)
+            painter.setPen(t.color("node.subtitle"))
+            painter.drawText(QRectF(layout.PAD, hh - layout.SUBTITLE_H - 2, w - 2 * layout.PAD, layout.SUBTITLE_H + 2),
+                             Qt.AlignVCenter | Qt.AlignLeft, self.node.subtitle)
+            painter.setFont(font)
         painter.setFont(font)
         for pi in self.pin_items.values():
             pin = pi.pin
@@ -122,6 +144,36 @@ class NodeItem(QGraphicsObject):
             else:
                 painter.setPen(t.color("node.text"))
                 painter.drawText(QRectF(0, y, w - layout.PIN_R - 6, rh), Qt.AlignVCenter | Qt.AlignRight, text)
+
+    def _paint_pill(self, painter, t, body):
+        pin = layout.outputs(self.node)[0]
+        col = t.pin_color(pin.category)
+        fill = QColor(col)
+        fill.setAlpha(55)
+        painter.setPen(QPen(t.color("node.border_selected") if self.isSelected() else col.darker(150), 1.2))
+        painter.setBrush(QColor(t.color("node.body")))
+        painter.drawRoundedRect(body, body.height() / 2, body.height() / 2)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(fill)
+        painter.drawRoundedRect(body, body.height() / 2, body.height() / 2)
+        painter.setFont(layout.node_font())
+        painter.setPen(t.color("node.text"))
+        painter.drawText(QRectF(layout.PAD + 4, 0, body.width() - 2 * layout.PAD - 2 * layout.PIN_R - 8, body.height()),
+                         Qt.AlignVCenter | Qt.AlignLeft, pin.name)
+
+    def _paint_bubble(self, painter, t):
+        small = QFont(layout.node_font())
+        small.setPointSizeF(max(5.5, small.pointSizeF() - 2))
+        painter.setFont(small)
+        text = self.node.comment
+        w = min(self.size[0] + 60, layout.text_width(text, small) + 12)
+        rect = QRectF(0, -20, w, 16)
+        painter.setPen(QPen(QColor("#555555"), 1))
+        painter.setBrush(t.color("node.comment_bubble"))
+        painter.drawRoundedRect(rect, 2, 2)
+        painter.setPen(QColor("#202020"))
+        painter.drawText(rect.adjusted(5, 0, -3, 0), Qt.AlignVCenter | Qt.AlignLeft,
+                         painter.fontMetrics().elidedText(text, Qt.ElideRight, int(w - 8)))
 
     def itemChange(self, change, value):
         if change == QGraphicsObject.ItemPositionHasChanged:

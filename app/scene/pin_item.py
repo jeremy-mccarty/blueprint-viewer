@@ -14,8 +14,10 @@ class PinItem(QGraphicsItem):
         r = layout.PIN_R
         w = node_item.size[0]
         cx = 0 if side == "left" else w
-        hh, rh = layout.metrics()
-        cy = hh + layout.PAD + row * rh + rh / 2
+        hh, rh = layout.header_height(node_item.node), layout.metrics()[1]
+        cy = node_item.size[1] / 2 if layout.is_pill(node_item.node) else hh + layout.PAD + row * rh + rh / 2
+        if layout.is_pill(node_item.node):
+            cx = w - r - 4
         self.setPos(cx, cy)
         self._rect = QRectF(-r - 2, -r - 2, 2 * r + 4, 2 * r + 4)
 
@@ -29,6 +31,13 @@ class PinItem(QGraphicsItem):
         t = theme.current()
         r = layout.PIN_R
         col = t.pin_color(self.pin.category)
+        glow = int(t.get("pin.glow"))
+        if glow:
+            gc = type(col)(col)
+            gc.setAlpha(glow)
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(gc)
+            painter.drawEllipse(QPointF(0, 0), r + 1.5, r + 1.5)
         painter.setPen(col)
         filled = bool(self.wires) or not int(t.get("pin.hollow"))
         painter.setBrush(col if filled else Qt.NoBrush)

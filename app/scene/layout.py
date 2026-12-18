@@ -71,12 +71,27 @@ def node_font() -> QFont:
     return f
 
 
+SUBTITLE_H = 11
+
+
+def is_pill(node) -> bool:
+    return "VariableGet" in (node.class_name or "") and len(outputs(node)) == 1 and not inputs(node)
+
+
+def header_height(node) -> int:
+    if is_pill(node):
+        return 0
+    return metrics()[0] + (SUBTITLE_H if node.subtitle else 0)
+
+
 def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     """-> (width, height) in scene units."""
     mh, mr = metrics()
-    header_h = mh if header_h is None else header_h
+    header_h = header_height(node) if header_h is None else header_h
     row_h = mr if row_h is None else row_h
     font = font or node_font()
+    if is_pill(node):
+        return text_width(outputs(node)[0].name, font) + 2 * PAD + 2 * PIN_R + 14, row_h + 8
     ins, outs = inputs(node), outputs(node)
     rows = max(len(ins), len(outs))
     lw = max([text_width(pin_label(p), font) + (text_width(p.default_value, font) + 6 if p.default_value and p.category != "exec" else 0)
@@ -84,7 +99,7 @@ def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     rw = max([text_width(pin_label(p), font) for p in outs] + [0])
     bold = QFont(font)
     bold.setBold(True)
-    title = text_width(node_title(node), bold) + 2 * PAD + 6
+    title = max(text_width(node_title(node), bold), text_width(node.subtitle, font) * 0.9) + 2 * PAD + 6
     w = max(MIN_W, title, lw + rw + 4 * PAD + 2 * PIN_R + 12)
     h = header_h + rows * row_h + 2 * PAD
     return w, h

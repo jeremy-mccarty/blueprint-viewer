@@ -1,5 +1,9 @@
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QPainter
+from PySide6.QtGui import QFont, QPainter
+
+import math
+
+from app import theme
 from PySide6.QtWidgets import QGraphicsView
 
 from app.scene.minimap import MiniMap
@@ -32,3 +36,27 @@ class GraphView(QGraphicsView):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self.minimap.place()
+
+    def zoom_level(self) -> int:
+        return round(4 * math.log2(max(self.zoom, 1e-3)))
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        t = theme.current()
+        if not int(t.get("canvas.watermark")):
+            return
+        p = QPainter(self.viewport())
+        p.setRenderHint(QPainter.TextAntialiasing)
+        p.setPen(t.color("overlay.text"))
+        r = self.viewport().rect().adjusted(0, 0, -14, -6)
+        f = QFont("Roboto, Noto Sans, DejaVu Sans")
+        f.setBold(True)
+        f.setPixelSize(max(36, min(90, r.height() // 6)))
+        p.setFont(f)
+        p.drawText(r, Qt.AlignRight | Qt.AlignBottom, "BLUEPRINT")
+        f.setPixelSize(28)
+        f.setBold(False)
+        p.setFont(f)
+        p.drawText(self.viewport().rect().adjusted(0, 10, -16, 0), Qt.AlignRight | Qt.AlignTop,
+                   f"Zoom {self.zoom_level()}")
+        p.end()

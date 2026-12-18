@@ -1,4 +1,5 @@
 import re
+from app.blueprint.titles import split_camel
 from app.blueprint.graph import BlueprintGraph, Node, Pin
 
 # regular expressions for simple fields; pin blocks require balanced-paren handling
@@ -203,6 +204,13 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
             y=int(y_match.group(1)) if y_match else 0,
             pins=[]
         )
+        cm = re.search(r'NodeComment="((?:[^"\\]|\\.)*)"', block)
+        if cm:
+            node.comment = cm.group(1).replace('\\"', '"')
+        if class_name == "K2Node_CallFunction":
+            parent = re.search(r"MemberParent=[^,)]*\.(\w+)'", block)
+            if parent and not parent.group(1).endswith(("Library", "Statics")) and parent.group(1) != "Class":
+                node.subtitle = "Target is " + split_camel(parent.group(1))
 
         # Parse pins (balanced parentheses extraction handles nested tuples)
         for pin_block in _extract_pin_blocks(block):
