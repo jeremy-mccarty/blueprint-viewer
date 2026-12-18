@@ -53,7 +53,7 @@ Pushing a version tag such as `v1.0.0` makes GitHub Actions build Windows, macOS
 
 ## A note
 
-Built with help from GitHub Copilot.
+Built with help from Claude (Anthropic).
 
 ## License
 
