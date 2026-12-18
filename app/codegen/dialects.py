@@ -66,6 +66,20 @@ def verse_type(t):
     return name or ""
 
 
+STYLES = {"allman": "Allman (Unreal)", "attached": "Compact (LLVM)"}
+_style = "allman"
+
+
+def set_brace_style(name):
+    """Brace placement for C-like dialects: 'allman' (own line, Unreal) or 'attached' (K&R/LLVM)."""
+    global _style
+    _style = name if name in STYLES else "allman"
+
+
+def brace_style():
+    return _style
+
+
 @dataclass(frozen=True)
 class Dialect:  # noqa: D101
     name: str
@@ -127,6 +141,13 @@ class Dialect:  # noqa: D101
         return self.result_fmt.format(res=name, call=value, type=(ty + " ") if ty and ty != "auto" else (
             "auto " if self.braces else ""))
 
+    def open_block(self, head, pad):
+        """Head line + opening brace per brace style (non-brace dialects keep the head as is)."""
+        if not self.braces:
+            return [pad + head]
+        head = head[:-2] if head.endswith(" {") else head
+        return [pad + head, pad + "{"] if _style == "allman" else [pad + head + " {"]
+
     # -- stmts
     def block(self, stmts, ind, srcmap=None):
         pad = "    " * ind
@@ -168,10 +189,15 @@ class Dialect:  # noqa: D101
         return out
 
     def if_block(self, head, then, other, pad, ind, srcmap):
-        out = [pad + head]
+        out = self.open_block(head, pad)
         out += self.block(then, ind + 1, srcmap) or [f"{pad}    {self.comment} (empty)"]
         if self.braces:
-            out.append(f"{pad}}}" + (f" {self.else_kw} {{" if other else ""))
+            if not other:
+                out.append(f"{pad}}}")
+            elif _style == "allman":
+                out += [f"{pad}}}", f"{pad}{self.else_kw}", f"{pad}{{"]
+            else:
+                out.append(f"{pad}}} {self.else_kw} {{")
         elif other:
             out.append(f"{pad}{self.else_kw}")
         if other:
@@ -189,10 +215,9 @@ class Dialect:  # noqa: D101
     def loop_block(self, s, ind, srcmap=None):
         pad, k = "    " * ind, s[0]
         for_f, fori_f, while_f, switch_f, case_f = self.loops
-        op = " {" if self.braces else ""
         cl = [f"{pad}}}"] if self.braces else []
         if k == "switch":
-            out = [pad + switch_f.format(e=self.expr(s[1])) + op]
+            out = self.open_block(switch_f.format(e=self.expr(s[1])), pad)
             for label, body in s[2]:
                 out.append(f"{pad}    " + case_f.format(label=label))
                 out += self.block(body, ind + 2, srcmap) or [f"{pad}        {self.comment} (empty)"]
@@ -205,7 +230,8 @@ class Dialect:  # noqa: D101
             head, body = fori_f.format(var=s[1], a=self.expr(s[2]), b=self.expr(s[3])), s[4]
         else:
             head, body = while_f.format(cond=self.expr(s[1])), s[2]
-        return [pad + head + op] + (self.block(body, ind + 1, srcmap) or [f"{pad}    {self.comment} (empty)"]) + cl
+        return self.open_block(head, pad) + (
+            self.block(body, ind + 1, srcmap) or [f"{pad}    {self.comment} (empty)"]) + cl
 
     def signature(self, name, params):
         ps = ", ".join(self.param_fmt(t, n) for t, n in params)
@@ -227,8 +253,16 @@ class Dialect:  # noqa: D101
             lines.append("")
             if self.pre_func:
                 lines += self.pre_func(name)
-            lines.append(tag(self.signature(name, params).replace("AMyActor", cls) + (" {" if self.braces else ""),
-                             {id(name): (srcmap or {}).get("func:" + name, ())} if srcmap else None, name))
+            sig = tag(self.signature(name, params).replace("AMyActor", cls),
+                      {id(name): (srcmap or {}).get("func:" + name, ())} if srcmap else None, name)
+            if self.braces and _style == "allman":
+                lines += [sig, "{"]
+            elif self.braces:
+                joined = Line(sig + " {")
+                joined.nodes = sig.nodes
+                lines.append(joined)
+            else:
+                lines.append(sig)
             lines += self.block(body, 1, srcmap) or [f"    {self.comment} (empty)"]
             if self.braces:
                 lines.append("}")

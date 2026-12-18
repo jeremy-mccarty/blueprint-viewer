@@ -22,14 +22,15 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 - Search nodes by name, class or pin.
 - Single UE5-style dark theme ("Editor"), defined by tokens in `app/themes/editor.json` (add another JSON there to add a theme).
 - Offline, rule-based code panel (C++, AngelScript, Verse-style) with Copy. Heuristic: expect edits.
-  Output is formatted clang-format style (4 spaces, attached braces, braces on every body, lines wrapped at 100 cols).
+  Output follows Unreal's brace style by default (Allman: `{` on its own line, 4 spaces, braces on every body, lines
+  wrapped at 100 cols); a dropdown switches C++/AngelScript to compact attached braces (LLVM style). The choice is remembered.
   Entry points get real signatures (typed params from event pins), locals are typed from pin categories, single-use
   pure expressions are inlined, shared ones are computed once. Branch -> if/else, Sequence -> `// Then N` blocks,
   loops, Cast -> `if (auto* X = Cast<T>(Obj))`, Delay -> latent note (`Sleep()` in AngelScript/Verse), unsupported
   nodes -> one `// TODO: <Title> (<kind>)` line. If `clang-format` is on PATH, a "clang-format" checkbox formats the C++
-  through it (LLVM style, 4 spaces); built-in output is the fallback.
+  through it (`BreakBeforeBraces` follows the selected style, 4 spaces); built-in output is the fallback.
 - Click a node to highlight the code lines it produced; click a code line to select its node.
-- Window layout and code dialect are remembered (View > Reset layout restores defaults).
+- Window layout, code dialect and brace style are remembered (View > Reset layout restores defaults).
 - Export the graph as PNG or SVG; recent snippets under File > Recent.
 - Clipboard detection offers to render a freshly copied Blueprint.
 - Built with PySide6 (Qt).

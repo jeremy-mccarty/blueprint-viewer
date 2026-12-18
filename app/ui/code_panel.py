@@ -22,10 +22,15 @@ class CodePanel(QDockWidget):
         self.combo = QComboBox()
         for key, label in dialects.LABELS.items():
             self.combo.addItem(label, key)
+        self.style_combo = QComboBox()  # brace placement for the C-like dialects
+        for key, label in dialects.STYLES.items():
+            self.style_combo.addItem(label, key)
+        self.style_combo.setToolTip("Brace style for C++ / AngelScript")
         self.copy_btn = QPushButton("Copy")
         row.addWidget(self.combo, 1)
+        row.addWidget(self.style_combo)
         self.clang = QCheckBox("clang-format")  # optional: only offered when the tool is installed
-        self.clang.setToolTip("Format the C++ with clang-format (LLVM style)")
+        self.clang.setToolTip("Format the C++ with clang-format (uses the selected brace style)")
         self.clang.setVisible(fmt.clang_format_path() is not None)
         row.addWidget(self.clang)
         row.addWidget(self.copy_btn)
@@ -37,6 +42,7 @@ class CodePanel(QDockWidget):
         lay.addWidget(self.edit)
         self.setWidget(box)
         self.combo.currentIndexChanged.connect(self.refresh)
+        self.style_combo.currentIndexChanged.connect(self.refresh)
         self.clang.toggled.connect(self.refresh)
         self.copy_btn.clicked.connect(self.copy)
         self.edit.cursorPositionChanged.connect(self._cursor_moved)
@@ -49,12 +55,14 @@ class CodePanel(QDockWidget):
         if self.graph is None:
             self.edit.setPlainText("")
             return
+        dialects.set_brace_style(self.style_combo.currentData())
+        self.style_combo.setEnabled(self.combo.currentData() != "verse")
         try:
             text, self.line_map = generate_with_map(self.graph, self.combo.currentData())
         except Exception as exc:  # heuristic codegen must never crash the UI
             text, self.line_map = f"// codegen failed: {exc}", {}
         if self.clang.isChecked() and self.combo.currentData() == "cpp":
-            pretty = fmt.clang_format(text)  # None -> keep the built-in formatting
+            pretty = fmt.clang_format(text, self.style_combo.currentData())  # None -> keep the built-in formatting
             if pretty is not None:
                 if len(pretty.splitlines()) != len(text.splitlines()):
                     self.line_map = {}  # line numbers no longer match the graph

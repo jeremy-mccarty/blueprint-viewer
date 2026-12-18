@@ -203,6 +203,9 @@ class MainWindow(QMainWindow):
         idx = combo.findData(self.settings.value("dialect", "cpp"))
         combo.setCurrentIndex(max(0, idx))
         combo.currentIndexChanged.connect(lambda _i: self.settings.setValue("dialect", combo.currentData()))
+        style = self.code_panel.style_combo
+        style.setCurrentIndex(max(0, style.findData(self.settings.value("brace_style", "allman"))))
+        style.currentIndexChanged.connect(lambda _i: self.settings.setValue("brace_style", style.currentData()))
         geo, state = self.settings.value("geometry"), self.settings.value("state")
         if geo:
             self.restoreGeometry(geo)

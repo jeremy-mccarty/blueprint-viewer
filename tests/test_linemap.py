@@ -124,7 +124,10 @@ def test_cursor_on_line_does_not_loop_or_wipe_highlight(win):
 
 def test_cursor_on_unmapped_lines_no_crash_selection_kept(win):
     item(win, "K2Node_CallFunction_0").setSelected(True)
-    for n in (0, 1, 5, 12, 14):
+    total = win.code_panel.edit.document().blockCount()
+    unmapped = [n for n in range(total) if n not in win.code_panel.line_map]
+    assert unmapped, "fixture should have header/blank/brace lines with no owning node"
+    for n in unmapped:
         go_to_line(win, n)
     assert [i.node.name for i in win.node_items() if i.isSelected()] == ["K2Node_CallFunction_0"]
 

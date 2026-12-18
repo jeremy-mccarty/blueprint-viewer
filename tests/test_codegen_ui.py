@@ -58,11 +58,11 @@ def test_clang_output_used_and_linemap_cleared_when_lines_change(win, monkeypatc
     cp = win.code_panel
     cp.combo.setCurrentIndex(cp.combo.findData("cpp"))
     base = cp.edit.toPlainText()
-    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text: text.upper())
+    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text, style="allman": text.upper())
     cp.clang.setChecked(True)
     assert cp.edit.toPlainText() == base.upper()
     assert cp.line_map                           # same line count -> keep map
-    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text: text + "\n// extra\n")
+    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text, style="allman": text + "\n// extra\n")
     cp.refresh()
     assert cp.line_map == {}
 
@@ -70,14 +70,14 @@ def test_clang_output_used_and_linemap_cleared_when_lines_change(win, monkeypatc
 def test_clang_failure_keeps_builtin(win, monkeypatch):
     cp = win.code_panel
     base = cp.edit.toPlainText()
-    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text: None)
+    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text, style="allman": None)
     cp.clang.setChecked(True)
     assert cp.edit.toPlainText() == base
 
 
 def test_clang_only_applies_to_cpp(win, monkeypatch):
     cp = win.code_panel
-    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text: "SHOULD NOT APPEAR")
+    monkeypatch.setattr(cp_mod.fmt, "clang_format", lambda text, style="allman": "SHOULD NOT APPEAR")
     cp.clang.setChecked(True)
     cp.combo.setCurrentIndex(cp.combo.findData("verse"))
     assert "SHOULD NOT" not in cp.edit.toPlainText()

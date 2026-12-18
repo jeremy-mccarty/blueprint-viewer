@@ -73,6 +73,9 @@ def wrap_line(text, width=WIDTH):
 
 def _split_logic(text, pad, width):
     """Break a long `a && b || c` after its top-level logical operators, continuation indent +4."""
+    # inside `if (...)` / `while (...)` the condition's operators sit one paren level down
+    head = text.lstrip()
+    base = 1 if head.startswith(("if (", "while (", "} else if (", "else if (")) else 0
     parts, depth, quote, start, i = [], 0, None, 0, 0
     while i < len(text):
         c = text[i]
@@ -86,7 +89,7 @@ def _split_logic(text, pad, width):
             depth += 1
         elif c in ")]}":
             depth -= 1
-        elif depth == 0 and text[i:i + 4] in (" && ", " || "):
+        elif depth == base and text[i:i + 4] in (" && ", " || "):
             parts.append(text[start:i + 3])
             start = i + 4
             i += 3
@@ -101,12 +104,13 @@ def clang_format_path():
     return shutil.which("clang-format")
 
 
-def clang_format(text):
+def clang_format(text, brace_style="allman"):
     """Pipe C++ through clang-format; None when unavailable/failed (caller keeps built-in output)."""
     exe = clang_format_path()
     if not exe:
         return None
-    style = "{BasedOnStyle: LLVM, IndentWidth: 4, ColumnLimit: 100}"
+    braces = "Allman" if brace_style == "allman" else "Attach"
+    style = f"{{BasedOnStyle: LLVM, IndentWidth: 4, ColumnLimit: 100, BreakBeforeBraces: {braces}}}"
     try:
         r = subprocess.run([exe, f"--style={style}"], input=text, capture_output=True, text=True, timeout=3)
     except (OSError, subprocess.SubprocessError):

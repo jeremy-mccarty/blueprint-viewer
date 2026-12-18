@@ -1,0 +1,19 @@
+// Blueprint: EventGraph -- pseudocode, rule-based, may need edits
+
+void AMyActor::Tick()
+{
+    if (3.0 > 1.5)
+    {
+        PrintString("yes");
+    }
+    else
+    {
+        // Then 0
+        Score = 5;
+        // Then 1
+        if (auto* CastResult = Cast<?>())
+        {
+            // (empty)
+        }
+    }
+}
