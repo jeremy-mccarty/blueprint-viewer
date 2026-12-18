@@ -223,6 +223,8 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
             sub_obj = re.search(r"PinType\.PinSubCategoryObject=[^,)]*?(\w+)'?\"?(?:,|$)", pin_block)
             sub_cat = re.search(r'PinType\.PinSubCategory="([^"]*)"', pin_block)
             subtype = (sub_obj.group(1) if sub_obj else "") or (sub_cat.group(1) if sub_cat else "")
+            if subtype.strip("'\" ").lower() == "none":  # UE writes PinSubCategoryObject=None for "no object"
+                subtype = (sub_cat.group(1) if sub_cat and sub_cat.group(1).lower() != "none" else "")
 
             # Material node pin direction inference
             if is_material_node:
