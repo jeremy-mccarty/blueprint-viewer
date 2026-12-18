@@ -47,6 +47,8 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
         if line.strip().startswith("Begin Object"):
             if depth == 0:
                 current_block = [line]
+            else:
+                current_block.append(line)
             depth += 1
         elif line.strip().startswith("End Object"):
             depth -= 1

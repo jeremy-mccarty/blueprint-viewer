@@ -8,4 +8,4 @@
 - T0 done. T1 done. T2 done. T3 done (all 3 dialects built here). T4 done. T5 done (dialects + combo entries; no separate golden files by implementor).
 - T6 done: editor/drafting/terminal JSON from design.md. Orthogonal wires, pin shapes, shadows, gradient headers, comment boxes not implemented (colors/sizes only).
 - T7 done. T8 done (build.py + CI test job + README; PyInstaller not run). T9 done. T10 done (minimap always shown when scene non-empty).
-- Parser fixes beyond plan: escaped quotes in DefaultValue; material inner Name on same line / trailing `'`.
+- Parser fixes beyond plan: escaped quotes in DefaultValue; nested `Begin Object` lines were dropped from node blocks (root cause of material inner class/name bug); trailing `'` in fallback name.
