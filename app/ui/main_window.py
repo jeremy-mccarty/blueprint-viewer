@@ -1,11 +1,12 @@
-from PySide6.QtCore import QSettings, Qt
+from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtGui import QAction, QActionGroup, QGuiApplication
-from PySide6.QtWidgets import (QDockWidget, QFileDialog, QHBoxLayout, QMainWindow, QPlainTextEdit,
-                               QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QDockWidget, QFileDialog, QHBoxLayout, QMainWindow, QLineEdit,
+                               QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
 from app import theme
 from app.blueprint.parser import parse_blueprint_text
 from app.ui.code_panel import CodePanel
+from app.scene.node_item import NodeItem
 from app.scene.scene import GraphScene
 from app.scene.view import GraphView
 
@@ -53,6 +54,33 @@ class MainWindow(QMainWindow):
         menu.addAction(quit_)
 
         view_menu = self.menuBar().addMenu("&View")
+        fit = QAction("Fit to view", self)
+        fit.setShortcut("F")
+        fit.triggered.connect(self.view.fit)
+        view_menu.addAction(fit)
+        self.auto_clip = QAction("Auto-render clipboard", self, checkable=True)
+        self.auto_clip.setChecked(self.settings.value("auto_clipboard", False, type=bool))
+        self.auto_clip.toggled.connect(lambda on: self.settings.setValue("auto_clipboard", on))
+        view_menu.addAction(self.auto_clip)
+
+        bar = self.addToolBar("Main")
+        render = QAction("Render", self)
+        render.triggered.connect(self.render)
+        bar.addAction(render)
+        bar.addAction(fit)
+        self.clip_action = QAction("Render clipboard?", self)
+        self.clip_action.triggered.connect(self.paste_and_render)
+        self.clip_action.setVisible(False)
+        bar.addAction(self.clip_action)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Search nodes")
+        self.search.setClearButtonEnabled(True)
+        self.search.setMaximumWidth(220)
+        self.search.textChanged.connect(self.apply_search)
+        self.search.returnPressed.connect(self.center_on_match)
+        bar.addWidget(self.search)
+        self._last_clip = ""
+        QGuiApplication.clipboard().dataChanged.connect(self.check_clipboard)
         for dock in (self.input_dock, self.code_panel):
             view_menu.addAction(dock.toggleViewAction())
         theme_menu = view_menu.addMenu("Theme")
@@ -76,6 +104,47 @@ class MainWindow(QMainWindow):
         self.scene.load_graph(graph)
         self.graph = graph
         self.code_panel.set_graph(graph)
+        self.apply_search(self.search.text())
+        self.view.fit()
+        self.clip_action.setVisible(False)
+
+    def check_clipboard(self):
+        text = QGuiApplication.clipboard().text()
+        if (text == self._last_clip or "Begin Object" not in text
+                or not ("K2Node_" in text or "MaterialGraphNode" in text)):
+            return
+        self._last_clip = text
+        if self.auto_clip.isChecked():
+            self.paste_and_render()
+        else:
+            self.clip_action.setVisible(True)
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.ActivationChange and self.isActiveWindow():
+            self.check_clipboard()
+        super().changeEvent(event)
+
+    def matches(self, item, q):
+        n = item.node
+        hay = [n.display_name, n.class_name, n.name] + [p.name for p in n.pins]
+        return any(q in h.lower() for h in hay)
+
+    def node_items(self):
+        return [i for i in self.scene.items() if isinstance(i, NodeItem)]
+
+    def apply_search(self, text):
+        q = text.strip().lower()
+        for item in self.node_items():
+            hit = not q or self.matches(item, q)
+            item.setOpacity(1.0 if hit else 0.2)
+            item.setSelected(bool(q) and hit)
+
+    def center_on_match(self):
+        q = self.search.text().strip().lower()
+        hits = sorted((i for i in self.node_items() if q and self.matches(i, q)),
+                      key=lambda i: (i.node.y, i.node.x))
+        if hits:
+            self.view.centerOn(hits[0])
 
     def paste_and_render(self):
         self.text.setPlainText(QGuiApplication.clipboard().text())
