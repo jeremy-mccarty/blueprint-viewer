@@ -38,12 +38,12 @@ def test_cpp_sample(bp_text):
 def test_cpp_logic_branches_and_flow(logic):
     out = generate(logic, "cpp")
     assert "Tick()" in out
-    assert "if ((3.0 > 1.5))" in out          # operator node inlined
+    assert "if (3.0 > 1.5) {" in out          # operator node inlined
     assert 'PrintString("yes");' in out
     assert "} else {" in out
     assert out.index("PrintString") < out.index("else")   # then-body before else-body
     assert out.index("else") < out.index("Score = 5;")    # sequence is in else-body
-    assert out.index("then_0") < out.index("then_1")
+    assert out.index("Then 0") < out.index("Then 1")
     assert "Cast<" in out  # DynamicCast now supported (R3)
     assert balanced(out)
 
@@ -67,8 +67,8 @@ def test_angelscript_non_override_has_no_ufunction():
 def test_verse_is_indentation_based(logic):
     out = generate(logic, "verse")
     assert "{" not in out and "}" not in out and ";" not in out
-    assert "Tick<override>()<suspends>: void =" in out
-    assert "if ((3.0 > 1.5)):" in out
+    assert "Tick<override>()<suspends>:void=" in out
+    assert "if (3.0 > 1.5):" in out
     assert "\n    else:" in out
     assert "set Score = 5" in out
     assert "pseudocode" in out
@@ -78,9 +78,9 @@ def test_verse_operator_rewrite():
     # == becomes = in Verse, != becomes <>
     from app.codegen.dialects import VERSE, CPP
     e = ("op", "==", ("var", "a"), ("lit", "1"))
-    assert VERSE.expr(e) == "(a = 1)"
-    assert CPP.expr(e) == "(a == 1)"
-    assert VERSE.expr(("op", "!=", ("var", "a"), ("lit", "1"))) == "(a <> 1)"
+    assert VERSE.expr(e) == "a = 1"
+    assert CPP.expr(e) == "a == 1"
+    assert VERSE.expr(("op", "!=", ("var", "a"), ("lit", "1"))) == "a <> 1"
 
 
 @pytest.mark.parametrize("d", DIALECTS)

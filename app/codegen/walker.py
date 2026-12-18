@@ -1,7 +1,9 @@
 """Rule-based Blueprint -> pseudocode. Builds a small IR; dialects.py renders it.
 
 IR expr: ("lit", text) | ("var", name) | ("call", name, [expr]) | ("op", op, a, b)
-IR stmt: ("call", name, [expr], result|None) | ("assign", var, expr)
+IR stmt: ("call", name, [expr], result|None, (category, subtype)) | ("assign", var, expr)
+         | ("decl", var, (category, subtype), expr) | ("latent", duration_expr)
+         | ("cast", var, Type, obj_expr, [ok stmts], [failed stmts])
          | ("if", cond, [stmt], [stmt]) | ("seq", [[stmt], ...]) | ("comment", text)
          | ("for", var, iterable, [stmt]) | ("fori", var, first, last, [stmt]) | ("while", cond, [stmt])
          | ("switch", expr, [(label, [stmt])])
@@ -9,7 +11,7 @@ IR stmt: ("call", name, [expr], result|None) | ("assign", var, expr)
 import re
 
 from app.blueprint.links import resolve_links
-from app.blueprint.titles import node_title
+from app.blueprint.titles import node_title, split_camel
 from app.codegen import dialects
 
 FOREACH = {"ForEachLoop", "ForEachLoopWithBreak"}
@@ -26,6 +28,7 @@ class _Walker:
     def __init__(self, graph):
         self.incoming = {}
         self.outgoing = {}
+        self.declared, self.hoisted = set(), []
         self.touched, self.srcmap = [], {}  # srcmap: id(stmt) -> [node names] for code<->graph highlighting
         for e in resolve_links(graph):
             self.incoming[(e.dst_node.name, e.dst_pin.pin_id)] = e
@@ -66,13 +69,22 @@ class _Walker:
             return ("var", spin.name)
         ins = self.data_ins(src)
         is_exec = bool(self.exec_outs(src))
-        if (cls == "K2Node_PromotableOperator" or src.display_name in OPS) and len(ins) >= 2:
-            return ("op", src.display_name, self.expr(src, ins[0], depth + 1), self.expr(src, ins[1], depth + 1))
-        if "CallFunction" in cls and not is_exec:
-            return ("call", src.display_name, [self.expr(src, p, depth + 1) for p in ins])
         if is_exec:
             return ("var", self.temp(src, spin))
-        return ("call", src.display_name or src.name, [self.expr(src, p, depth + 1) for p in ins])
+        var = self.temp(src, spin)
+        if var in self.declared:
+            return ("var", var)
+        if (cls == "K2Node_PromotableOperator" or src.display_name in OPS) and len(ins) >= 2:
+            val = ("op", src.display_name, self.expr(src, ins[0], depth + 1), self.expr(src, ins[1], depth + 1))
+        elif "CallFunction" in cls:
+            val = ("call", src.display_name, [self.expr(src, p, depth + 1) for p in ins])
+        else:
+            val = ("call", src.display_name or src.name, [self.expr(src, p, depth + 1) for p in ins])
+        if len(self.outgoing.get((src.name, spin.pin_id), [])) > 1:  # used more than once: compute once
+            self.declared.add(var)
+            self.hoisted.append(("decl", var, (spin.category, spin.subtype), val))
+            return ("var", var)
+        return val
 
     @staticmethod
     def literal(pin):
@@ -87,18 +99,22 @@ class _Walker:
 
     # -- statements
     def chain(self, node, path=(), count=0):
-        saved = self.touched  # nested chains must not clobber the caller's list
+        saved, saved_decl, saved_h = self.touched, set(self.declared), self.hoisted  # nested chains must not clobber the caller's state
         out, pending = [], None
 
         def flush():
             if pending:
                 n0, name, mine = pending
+                if self.hoisted:  # shared sub-expressions are computed before the statement using them
+                    out[n0:n0] = self.hoisted
+                    self.hoisted = []
                 for st in out[n0:]:
                     self.srcmap[id(st)] = [name] + mine
 
         while node is not None:
             flush()
             pending = (len(out), node.name, self.touched_new())
+            self.hoisted = []
             if node.name in path or count >= MAX_CHAIN:
                 out.append(("comment", f"loop back to {node.display_name or node.name}"))
                 break
@@ -134,23 +150,32 @@ class _Walker:
                 if "VariableSet" in cls and ins:
                     out.append(("assign", ins[0].name, self.expr(node, ins[0])))
                 elif any(k in cls for k in CALLISH):
-                    result = None
+                    result, rtype = None, None
                     for p in self._vis(node, True, False):
                         if self.outgoing.get((node.name, p.pin_id)):
-                            result = self.temp(node, p)
+                            result, rtype = self.temp(node, p), (p.category, p.subtype)
                             break
-                    out.append(("call", node.display_name or node.name,
-                                [self.expr(node, p) for p in ins], result))
+                    name = node.display_name or node.name
+                    if name == "Delay" and not result:
+                        dur = self.named(ins, "duration")
+                        out.append(("latent", self.expr(node, dur) if dur else ("lit", "0.2")))
+                    else:
+                        out.append(("call", name, [self.expr(node, p) for p in ins], result, rtype))
                 else:
-                    short = cls[7:] if cls.startswith("K2Node_") else cls
-                    out.append(("comment", f"TODO: {node_title(node)} ({short}) not supported yet"))
+                    out.append(("comment", self.todo(node)))
                 cont = next((p for p in outs if p.name == "then"), outs[0] if outs else None)
                 node = self.next_node(node, cont) if cont else None
                 continue
             break
         flush()
-        self.touched = saved
+        self.touched, self.declared, self.hoisted = saved, saved_decl, saved_h
         return out
+
+    @staticmethod
+    def todo(node):
+        title = node_title(node)
+        kind = split_camel(re.sub(r"^(K2Node|MaterialExpression)_?", "", node.class_name or "")).strip()
+        return f"TODO: {title} ({kind})" if kind and kind.lower() != title.lower() else f"TODO: {title}"
 
     def touched_new(self):
         self.touched = []
@@ -172,11 +197,11 @@ class _Walker:
         target = next((p for p in self._vis(node, True, False) if p.name.startswith("As") and len(p.name) > 2), None)
         cname = target.name[2:].strip() if target else "?"
         var = self.temp(node, target) if target else "CastResult"
-        return [
-            ("call", f"Cast<{cname}>", [self.expr(node, obj)] if obj else [], var),
-            ("if", ("var", var), self.chain(self.next_node(node, ok), path, count) if ok else [],
-             self.chain(self.next_node(node, failed), path, count) if failed else []),
-        ]
+        arg = self.expr(node, obj) if obj else None
+        self.declared.add(var)
+        return [("cast", var, cname, arg,
+                 self.chain(self.next_node(node, ok), path, count) if ok else [],
+                 self.chain(self.next_node(node, failed), path, count) if failed else [])]
 
     def loop(self, node, outs, path, count):
         b = self.base(node)
@@ -217,7 +242,9 @@ def build(graph):
         body = w.chain(w.next_node(n, first)) if first else []
         name = n.display_name or n.name
         w.srcmap["func:" + name] = [n.name]
-        funcs.append((name, body))
+        params = [((p.category, p.subtype), re.sub(r"\W", "_", p.name))
+                  for p in w._vis(n, True, False) if p.name != "OutputDelegate"]
+        funcs.append((name, body, params))
     return funcs, w.srcmap
 
 
@@ -230,7 +257,7 @@ def generate_with_map(graph, dialect: str = "cpp"):
     funcs, srcmap = build(graph)
     if not funcs:
         return (NO_ENTRY if graph.nodes else "// empty graph: paste Blueprint text and Render"), {}
-    text, line_map = dialects.get(dialect).render_mapped(funcs, srcmap)
+    text, line_map = dialects.get(dialect).render_mapped(funcs, srcmap, getattr(graph, "name", ""))
     return text, line_map
 
 

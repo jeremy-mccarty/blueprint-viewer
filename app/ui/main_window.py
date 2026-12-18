@@ -96,6 +96,8 @@ class MainWindow(QMainWindow):
         self.details = DetailsPanel(self)
         self.addDockWidget(Qt.RightDockWidgetArea, self.details)
         self.tabifyDockWidget(self.details, self.code_panel)
+        for d in (self.details, self.code_panel):  # the tab strip already names them
+            d.setTitleBarWidget(QWidget())
         self.details.raise_()
         self.compiler = CompilerPanel(self)
         self.addDockWidget(Qt.BottomDockWidgetArea, self.compiler)

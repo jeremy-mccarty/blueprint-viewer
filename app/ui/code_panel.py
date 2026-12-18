@@ -1,10 +1,10 @@
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtGui import QColor, QFontDatabase, QGuiApplication, QTextCursor, QTextFormat
-from PySide6.QtWidgets import (QComboBox, QTextEdit, QDockWidget, QHBoxLayout, QPlainTextEdit, QPushButton,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QTextEdit, QDockWidget, QHBoxLayout, QPlainTextEdit, QPushButton,
                                QVBoxLayout, QWidget)
 
 from app import theme
-from app.codegen import dialects
+from app.codegen import dialects, fmt
 from app.codegen.walker import generate_with_map
 
 
@@ -24,6 +24,10 @@ class CodePanel(QDockWidget):
             self.combo.addItem(label, key)
         self.copy_btn = QPushButton("Copy")
         row.addWidget(self.combo, 1)
+        self.clang = QCheckBox("clang-format")  # optional: only offered when the tool is installed
+        self.clang.setToolTip("Format the C++ with clang-format (LLVM style)")
+        self.clang.setVisible(fmt.clang_format_path() is not None)
+        row.addWidget(self.clang)
         row.addWidget(self.copy_btn)
         self.edit = QPlainTextEdit()
         self.edit.setReadOnly(True)
@@ -33,6 +37,7 @@ class CodePanel(QDockWidget):
         lay.addWidget(self.edit)
         self.setWidget(box)
         self.combo.currentIndexChanged.connect(self.refresh)
+        self.clang.toggled.connect(self.refresh)
         self.copy_btn.clicked.connect(self.copy)
         self.edit.cursorPositionChanged.connect(self._cursor_moved)
 
@@ -48,6 +53,12 @@ class CodePanel(QDockWidget):
             text, self.line_map = generate_with_map(self.graph, self.combo.currentData())
         except Exception as exc:  # heuristic codegen must never crash the UI
             text, self.line_map = f"// codegen failed: {exc}", {}
+        if self.clang.isChecked() and self.combo.currentData() == "cpp":
+            pretty = fmt.clang_format(text)  # None -> keep the built-in formatting
+            if pretty is not None:
+                if len(pretty.splitlines()) != len(text.splitlines()):
+                    self.line_map = {}  # line numbers no longer match the graph
+                text = pretty
         self._busy = True
         self.edit.setPlainText(text)
         self._busy = False

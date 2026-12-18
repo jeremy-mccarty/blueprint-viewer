@@ -77,7 +77,7 @@ def test_selecting_node_with_many_lines(win):
     item(win, "K2Node_ExecutionSequence_0").setSelected(True)
     lines = win.code_panel.edit.toPlainText().splitlines()
     hl = hl_lines(win)
-    assert len(hl) == 2 and all("then_" in lines[i] for i in hl)
+    assert len(hl) == 2 and all("Then " in lines[i] for i in hl)
 
 
 def test_multi_select_and_deselect(win):

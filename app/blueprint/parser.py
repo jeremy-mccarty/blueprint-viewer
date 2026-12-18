@@ -51,6 +51,8 @@ def _parse_comment(block: str):
 
 def parse_blueprint_text(text: str) -> BlueprintGraph:
     graph = BlueprintGraph()
+    if m := re.search(r"/([\w]+)\.\w+:(\w+)\.", text):
+        graph.name = f"{m.group(1)}:{m.group(2)}"
     # Split only top-level Begin Object blocks
     node_blocks = []
     lines = text.splitlines()

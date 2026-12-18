@@ -1,12 +1,11 @@
-# pseudocode, rule-based, may need edits
+# Blueprint: EventGraph -- pseudocode, rule-based, may need edits
 
-Tick<override>()<suspends>: void =
-    if ((3.0 > 1.5)):
+Tick<override>()<suspends>:void=
+    if (3.0 > 1.5):
         PrintString("yes")
     else:
-        # then_0
+        # Then 0
         set Score = 5
-        # then_1
-        CastResult := Cast<?>()
-        if (CastResult):
+        # Then 1
+        if (CastResult := Cast<?>()):
             # (empty)

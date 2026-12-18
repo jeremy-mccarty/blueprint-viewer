@@ -31,3 +31,4 @@ class Node:
 class BlueprintGraph:
     """Represents the entire Blueprint graph."""
     nodes: List[Node] = field(default_factory=list)
+    name: str = "EventGraph"      # graph name from the pasted ExportPath, when present

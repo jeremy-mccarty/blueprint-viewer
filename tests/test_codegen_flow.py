@@ -16,14 +16,14 @@ def test_no_todo_for_supported_kinds(flow, d):
     assert "TODO" not in out
     assert "Cast<MyPawn>" in out
     assert "ForEachLoop_ArrayElement" in out
-    assert "Delay(1.0)" in out
+    assert "Delay(1.0)" in out or "Sleep(1.0)" in out
     assert out.count('PrintString("fail")') == 2  # cast-failed branch + switch case A
 
 
 def test_cpp_structure(flow):
     out = generate(flow, "cpp")
     assert out.count("{") == out.count("}")
-    assert "if (DynamicCast_AsMyPawn) {" in out and "} else {" in out
+    assert "if (auto* DynamicCast_AsMyPawn = Cast<MyPawn>(" in out and "} else {" in out
     assert "for (auto& ForEachLoop_ArrayElement" in out
     assert "switch (" in out and out.count("break;") == 2 and "case A:" in out
     # loop body precedes the Completed-pin switch; both inside the cast-success branch
@@ -42,7 +42,7 @@ def test_unsupported_node_gets_readable_todo():
     e = Node("E", display_name="BeginPlay", class_name="K2Node_Event",
              pins=[Pin("2", "then", "EGPD_Output", category="exec", pending_links=["K2Node_Weird_0 1"])])
     out = generate(BlueprintGraph([e, n]), "cpp")
-    assert "TODO:" in out and "Weird" in out and "not supported yet" in out
+    assert "TODO:" in out and "Weird" in out
 
 
 def test_cast_without_failed_pin_or_links_does_not_crash():
