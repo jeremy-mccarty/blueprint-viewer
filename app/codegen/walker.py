@@ -220,7 +220,8 @@ class _Walker:
         if c == "bool":
             return ("lit", "true" if v.lower() == "true" else "false")
         if c in ("byte", "enum") and pin.subtype and v and not v[0].isdigit():
-            e = pin.subtype if re.match(r"E[A-Z_]", pin.subtype) else "E" + pin.subtype
+            name = sanitize(pin.subtype)  # hyphens -> '_' ("E_Command-Mode" -> "E_Command_Mode"); one E prefix only
+            e = name if re.match(r"E[A-Z_]", name) else "E" + name
             return ("lit", f"{e}::{sanitize(v)}")
         if c == "struct" and "," in v:  # "0, 0, 0" must stay one expression
             return ("vec", pin.subtype, [x.strip() for x in v.split(",")])

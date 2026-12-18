@@ -24,7 +24,8 @@ def tag(text, srcmap, stmt):
 def short_type(sub):
     sub = (sub or "").strip("'\" ")
     sub = re.split(r"[./:]", sub)[-1] if sub else ""
-    return sub[:-2] if sub.endswith("_C") else sub
+    sub = sub[:-2] if sub.endswith("_C") else sub
+    return re.sub(r"\W", "_", sub)
 
 
 def cpp_type(t):

@@ -241,7 +241,7 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
             default_value_match = re.search(r'DefaultValue="((?:[^"\\]|\\.)*)"', pin_block)
             pin_category_match = re.search(r'PinType\.PinCategory="([^"]+)"', pin_block)
             hidden_match = re.search(r'bHidden=(True|False)', pin_block)
-            sub_obj = re.search(r"PinType\.PinSubCategoryObject=[^,)]*?(\w+)'?\"?(?:,|$)", pin_block)
+            sub_obj = re.search(r"PinType\.PinSubCategoryObject=[^,)]*?([\w\-]+)'?\"?(?:,|$)", pin_block)
             sub_cat = re.search(r'PinType\.PinSubCategory="([^"]*)"', pin_block)
             subtype = (sub_obj.group(1) if sub_obj else "") or (sub_cat.group(1) if sub_cat else "")
             if subtype.strip("'\" ").lower() == "none":  # UE writes PinSubCategoryObject=None for "no object"

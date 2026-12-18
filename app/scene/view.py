@@ -108,7 +108,7 @@ class GraphView(QGraphicsView):
 
     def wheelEvent(self, event):
         factor = 1.15 if event.angleDelta().y() > 0 else 1 / 1.15
-        new = min(4.0, max(0.1, self.zoom * factor))
+        new = min(4.0, max(0.05, self.zoom * factor))
         factor = new / self.zoom
         self.zoom = new
         self.scale(factor, factor)
@@ -121,7 +121,7 @@ class GraphView(QGraphicsView):
         pad = 40  # screen px on every side
         vp = self.viewport().rect()
         sc = min((vp.width() - 2 * pad) / max(rect.width(), 1), (vp.height() - 2 * pad) / max(rect.height(), 1))
-        sc = max(0.25, min(sc, 1.0))  # readable: never below 25%, never magnified past 100%
+        sc = max(0.02, min(sc, 1.0))  # always show everything; 2% floor only avoids degenerate scales
         m = max(rect.width(), rect.height(), 2000)
         self.scene().setSceneRect(rect.adjusted(-m, -m, m, m))  # room to centre with padding, no clamping
         self.resetTransform()
@@ -159,7 +159,7 @@ class GraphView(QGraphicsView):
         f.setPixelSize(28)
         p.setFont(f)
         if mark and not empty:
-            p.drawText(vp.adjusted(0, 10, -16, 0), Qt.AlignRight | Qt.AlignTop, f"Zoom {self.zoom_level()}")
+            p.drawText(vp.adjusted(0, 10, -16, 0), Qt.AlignRight | Qt.AlignTop, f"Zoom {round(self.zoom * 100)}%")
         if empty:
             f.setPixelSize(18)
             p.setFont(f)

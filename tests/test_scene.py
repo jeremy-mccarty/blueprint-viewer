@@ -160,7 +160,7 @@ def test_zoom_in_out_and_clamp(qtbot, bp_text):
     assert v.transform().m11() == pytest.approx(4.0)
     for _ in range(120):
         _wheel(v, -120)
-    assert v.transform().m11() == pytest.approx(0.1)
+    assert v.transform().m11() == pytest.approx(0.05)
 
 
 def test_fit(qtbot, bp_text):
