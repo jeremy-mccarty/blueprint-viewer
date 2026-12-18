@@ -87,6 +87,10 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
                     if class_match:
                         expr_class = class_match.group(1)
                         found_inner = True
+                        same_line = re.search(r'Name="([^"]+)"', line)
+                        if same_line:
+                            expr_name = same_line.group(1)
+                            break
                 elif expr_class and expr_name is None:
                     name_match_inner = re.search(r'Name="([^"]+)"', line)
                     if name_match_inner:
@@ -94,7 +98,7 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
                         break
             # If not found, try MaterialExpression= line
             if not expr_class or not expr_name:
-                mat_expr_match = re.search(r'MaterialExpression="/Script/Engine\.(MaterialExpression\w+)\'([^"]+)', block)
+                mat_expr_match = re.search(r'MaterialExpression="/Script/Engine\.(MaterialExpression\w+)\'([^"\']+)', block)
                 if mat_expr_match:
                     expr_class = mat_expr_match.group(1)
                     expr_name = mat_expr_match.group(2)
@@ -186,7 +190,7 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
             pin_id_match = re.search(r"PinId=([\w\d]+)", pin_block)
             pin_name_match = re.search(r'PinName="([^"]+)"', pin_block)
             direction_match = re.search(r'Direction="([^"]+)"', pin_block)
-            default_value_match = re.search(r'DefaultValue="([^"]*)"', pin_block)
+            default_value_match = re.search(r'DefaultValue="((?:[^"\\]|\\.)*)"', pin_block)
             pin_category_match = re.search(r'PinType\.PinCategory="([^"]+)"', pin_block)
             hidden_match = re.search(r'bHidden=(True|False)', pin_block)
 
