@@ -120,3 +120,11 @@ def test_material_inner_class_and_clean_name(mat_text):
     c, m = parse_blueprint_text(mat_text).nodes
     assert m.class_name == "MaterialExpressionMultiply"
     assert c.display_name == "MaterialExpressionConstant_0"
+
+
+def test_pin_subcategory_object_none_is_empty():
+    """UE writes PinSubCategoryObject=None for non-object pins; that must not become subtype 'None'."""
+    t = ('Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0"\n'
+         '   CustomProperties Pin (PinId=AA,PinName="Cond",PinType.PinCategory="bool",PinType.PinSubCategory="",'
+         'PinType.PinSubCategoryObject=None,)\nEnd Object\n')
+    assert parse_blueprint_text(t).nodes[0].pins[0].subtype == ""
