@@ -1,5 +1,7 @@
+from pathlib import Path
+
 from PySide6.QtCore import QEvent, QSettings, Qt
-from PySide6.QtGui import QAction, QActionGroup, QGuiApplication
+from PySide6.QtGui import QAction, QIcon, QActionGroup, QGuiApplication
 from PySide6.QtWidgets import (QDockWidget, QFileDialog, QHBoxLayout, QMainWindow, QLineEdit,
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
@@ -19,6 +21,9 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Blueprint Viewer")
         self.resize(1100, 750)
+        icon = Path(__file__).resolve().parents[2] / "assets" / "BlueprintViewer.png"
+        if icon.exists():
+            self.setWindowIcon(QIcon(str(icon)))
         self.scene = GraphScene(self)
         self.view = GraphView(self.scene)
         self.setCentralWidget(self.view)
@@ -50,6 +55,7 @@ class MainWindow(QMainWindow):
 
         menu = self.menuBar().addMenu("&File")
         act = QAction("Export PNG...", self)
+        act.setShortcut("Ctrl+E")
         act.triggered.connect(lambda: self.export_png())
         menu.addAction(act)
         svg = QAction("Export SVG...", self)
@@ -73,6 +79,7 @@ class MainWindow(QMainWindow):
 
         bar = self.addToolBar("Main")
         render = QAction("Render", self)
+        render.setShortcuts(["Ctrl+Return", "Ctrl+Enter"])
         render.triggered.connect(self.render)
         bar.addAction(render)
         bar.addAction(fit)
@@ -87,6 +94,10 @@ class MainWindow(QMainWindow):
         self.search.textChanged.connect(self.apply_search)
         self.search.returnPressed.connect(self.center_on_match)
         bar.addWidget(self.search)
+        focus_search = QAction("Search", self)
+        focus_search.setShortcut("Ctrl+F")
+        focus_search.triggered.connect(lambda: (self.search.setFocus(), self.search.selectAll()))
+        self.addAction(focus_search)
         self._last_clip = ""
         QGuiApplication.clipboard().dataChanged.connect(self.check_clipboard)
         for dock in (self.input_dock, self.code_panel):
