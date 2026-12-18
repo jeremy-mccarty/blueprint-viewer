@@ -1,0 +1,20 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0"
+   EventReference=(MemberName="ReceiveBeginPlay")
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=E1,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_0 A1),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0"
+   FunctionReference=(MemberName="Foo")
+   NodePosX=100
+   NodePosY=0
+   CustomProperties Pin (PinId=A1,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_Event_0 E1, K2Node_CallFunction_1 B2),PersistentGuid=0,)
+   CustomProperties Pin (PinId=A2,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_1 B1),PersistentGuid=0,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_1"
+   FunctionReference=(MemberName="Bar")
+   NodePosX=200
+   NodePosY=0
+   CustomProperties Pin (PinId=B1,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_0 A2),PersistentGuid=0,)
+   CustomProperties Pin (PinId=B2,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_0 A1),PersistentGuid=0,)
+End Object
