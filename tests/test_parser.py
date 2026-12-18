@@ -58,10 +58,10 @@ def test_material_nodes(mat_text):
     assert len(g.nodes) == 2
     c, m = g.nodes
     assert c.class_name == "MaterialExpressionConstant"
-    # KNOWN BUG (docs/STATUS.md): fallback regex leaves trailing apostrophe, and the
-    # inner "Name=" on the same line as the class is skipped by the line scan.
-    assert c.display_name.startswith("MaterialExpressionConstant_0")
-    assert m.class_name in ("MaterialExpressionMultiply", "MaterialGraphNode")
+    
+    
+    assert c.display_name == "MaterialExpressionConstant_0"
+    assert m.class_name == "MaterialExpressionMultiply"
     assert (c.x, c.y) == (-300, -20)
     assert c.pins[0].direction == "EGPD_Output"
     assert m.pins[0].direction == "EGPD_Input"
@@ -116,7 +116,6 @@ def test_operator_names():
 import pytest
 
 
-@pytest.mark.xfail(reason="parser bug: inner Name= on same line as Begin Object Class is ignored", strict=False)
 def test_material_inner_class_and_clean_name(mat_text):
     c, m = parse_blueprint_text(mat_text).nodes
     assert m.class_name == "MaterialExpressionMultiply"

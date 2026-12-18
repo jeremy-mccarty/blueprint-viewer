@@ -145,6 +145,4 @@ def test_escaped_quote_in_default_value_not_truncated():
          '   CustomProperties Pin (PinId=AA,PinName="InString",PinType.PinCategory="string",DefaultValue="say \\"hi\\" now",)\n'
          'End Object\n')
     p = parse_blueprint_text(t).nodes[0].pins[0]
-    if p.default_value == 'say \\"hi\\" now':
-        return
-    pytest.xfail(f"parser truncates DefaultValue at escaped quote: {p.default_value!r}")
+    assert p.default_value == 'say \\"hi\\" now'
