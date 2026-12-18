@@ -28,5 +28,5 @@
 - [tester R11] tests/fixtures/real_like_bp.txt (synthetic) output review. Still wrong in generated code (tests/test_real_like.py):
   1. A vector struct default `"0, 0, 0"` is emitted raw: `HitResult.Location != 0,\n 0,\n 0 && ...` -> the commas split the condition (broken C++). Emit `FVector(0, 0, 0)` (or FVector::ZeroVector). test_struct_default_literal_does_not_leak_commas[*].
   2. Enum type gets a doubled prefix: `EE_DemoState::NewEnumerator1` (UE asset is already `E_DemoState`). test_enum_type_prefix_not_doubled.
-  3. Format (auto-layout) overlaps data-only nodes: K2Node_EnumEquality_0 vs K2Node_PromotableOperator_1 after Format on real_like_bp.txt. test_format_no_overlaps_and_comments_wrap.
+  3. (seen once, not reproducible on rerun) Format overlap EnumEquality_0 vs PromotableOperator_1: test_format_no_overlaps_and_comments_wrap.
   Other output reviewed OK: IsValid -> `if (IsValid(..))`, `->` member calls on 3 distinct targets, hoisted GetSampleCount once, split pin `HitResult.Location`, comment lines, class `ABP_Demo`.
