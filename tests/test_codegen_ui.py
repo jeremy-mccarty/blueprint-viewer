@@ -102,7 +102,6 @@ def test_wrap_keeps_short_and_unsplittable():
     assert fmt.wrap_line(long) == [long]
 
 
-@pytest.mark.xfail(reason="bug: escaped quotes in string defaults are double-escaped in generated code", strict=False)
 def test_text_default_quotes_escaped_once():
     from app.blueprint.parser import parse_blueprint_text
     out = generate(parse_blueprint_text((FIX / "sample_bp.txt").read_text()), "cpp")

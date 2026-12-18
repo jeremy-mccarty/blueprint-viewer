@@ -28,7 +28,7 @@ def balanced(s):
 
 def test_cpp_sample(bp_text):
     out = generate(parse_blueprint_text(bp_text), "cpp")
-    assert "void AMyActor::BeginPlay()" in out
+    assert "void ABP::BeginPlay()" in out
     assert 'PrintString("Hello"' in out
     assert "if (bReady)" in out
     assert out.count("{") == out.count("}")

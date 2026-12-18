@@ -116,23 +116,20 @@ def test_blank_line_between_functions_and_header():
     assert out.splitlines()[0].startswith("//")
 
 
-def test_formatter_idempotent_if_exposed():
-    import app.codegen as cg
-    import importlib
-    mod = None
-    for name in ("formatter", "format", "fmt"):
-        try:
-            mod = importlib.import_module(f"app.codegen.{name}")
-            break
-        except ImportError:
-            pass
-    if mod is None:
-        pytest.skip("no formatter module yet")
-    fn = next((getattr(mod, n) for n in ("format_code", "format", "format_text") if hasattr(mod, n)), None)
-    if fn is None:
-        pytest.skip("formatter entrypoint not found")
-    for f in FILES:
-        for d in DIALECTS:
-            once = fn(gen(f, d), d) if fn.__code__.co_argcount >= 2 else fn(gen(f, d))
-            twice = fn(once, d) if fn.__code__.co_argcount >= 2 else fn(once)
-            assert once == twice, (f, d)
+@pytest.mark.parametrize("f,d", CASES, ids=ids)
+def test_formatter_idempotent(f, d):
+    from app.codegen.fmt import format_code
+    once = format_code(gen(f, d), d)
+    assert format_code(once, d) == once
+
+
+def test_formatter_idempotent_on_real_like_and_messy_input():
+    from app.codegen.fmt import format_code
+    big = generate(parse_blueprint_text((FIX / "real_like_bp.txt").read_text()), "cpp")
+    for d in DIALECTS:
+        once = format_code(big, d)
+        assert format_code(once, d) == once
+    messy = "void F()\t{\n\tif(a==b){\nFoo(a,b );   \n}\n}\n\n\n\nvoid G(){}\n"
+    out = format_code(messy, "cpp")
+    assert "\t" not in out and "\n\n\n" not in out and all(l == l.rstrip() for l in out.split("\n"))
+    assert format_code(out, "cpp") == out

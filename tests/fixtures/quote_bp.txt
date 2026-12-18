@@ -1,0 +1,14 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/Sample/BP_Quote.BP_Quote:EventGraph.K2Node_Event_0'"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'",MemberName="ReceiveBeginPlay")
+   bOverrideFunction=True
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=A0000000000000000000000000000001,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_CallFunction_0 B0000000000000000000000000000001,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/Sample/BP_Quote.BP_Quote:EventGraph.K2Node_CallFunction_0'"
+   FunctionReference=(MemberName="PrintString")
+   NodePosX=300
+   NodePosY=0
+   CustomProperties Pin (PinId=B0000000000000000000000000000001,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,LinkedTo=(K2Node_Event_0 A0000000000000000000000000000001,),)
+   CustomProperties Pin (PinId=B0000000000000000000000000000002,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,DefaultValue="He said \"hi\"",)
+End Object

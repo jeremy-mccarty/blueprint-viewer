@@ -46,7 +46,9 @@ def test_comment_mixed_with_nodes(qtbot, bp_text):
 @pytest.mark.parametrize("d", ["cpp", "angelscript", "verse"])
 def test_comment_ignored_by_codegen(bp_text, d):
     with_c = generate(parse_blueprint_text(COMMENT + bp_text), d)
-    assert with_c == generate(parse_blueprint_text(bp_text), d)
+    # comment boxes become section comments; everything else is identical
+    kept = [l for l in with_c.splitlines() if "Setup" not in l]
+    assert kept == generate(parse_blueprint_text(bp_text), d).splitlines()
 
 
 def test_comment_only_graph_codegen():
