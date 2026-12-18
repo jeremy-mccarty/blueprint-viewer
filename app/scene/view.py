@@ -2,6 +2,8 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import QGraphicsView
 
+from app.scene.minimap import MiniMap
+
 
 class GraphView(QGraphicsView):
     def __init__(self, scene, parent=None):
@@ -11,6 +13,7 @@ class GraphView(QGraphicsView):
         self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
         self.setViewportUpdateMode(QGraphicsView.MinimalViewportUpdate)
         self.zoom = 1.0
+        self.minimap = MiniMap(self)
 
     def wheelEvent(self, event):
         factor = 1.15 if event.angleDelta().y() > 0 else 1 / 1.15
@@ -25,3 +28,7 @@ class GraphView(QGraphicsView):
             return
         self.fitInView(rect.adjusted(-40, -40, 40, 40), Qt.KeepAspectRatio)
         self.zoom = self.transform().m11()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.minimap.place()
