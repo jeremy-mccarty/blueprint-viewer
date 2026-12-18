@@ -28,8 +28,8 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 1. Paste your Blueprint text into the text area.
 2. Click **Render**.
 3. Zoom with the mouse wheel and pan by dragging. Press `F` to fit.
-5. Shortcuts: `Ctrl+Return` render, `Ctrl+F` search, `F` fit, `Ctrl+E` export PNG.
 4. Click **Clear** to reset the text and canvas.
+5. Shortcuts: `Ctrl+Return` render, `Ctrl+F` search, `F` fit, `Ctrl+E` export PNG.
 
 ## Run from source
 
