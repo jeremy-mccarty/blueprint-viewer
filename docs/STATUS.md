@@ -15,3 +15,4 @@
 - Perf (not a failure): 300-node parse+render = 0.07s, but `export_png` at scale=2 on that graph = ~3.8s (72 Mpx image). Consider capping pixel count (e.g. clamp scale so w*h <= ~25 Mpx).
 - Golden files: tests/golden/logic.{cpp,angelscript,verse}.expected. If R3 intentionally changes codegen output, regenerate these (don't loosen the test).
 - R3 (implementor): codegen now handles Cast, Switch, ForEach/For/While loops, Spawn*/macro calls; unknown nodes read `// TODO: <Title> (<Class>) not supported yet`. Regenerated tests/golden/logic.*.expected and relaxed the DynamicCast assertion in tests/test_codegen.py accordingly (tester: please review).
+- V1: minimap moved bottom-left (BLUEPRINT watermark owns bottom-right); updated tests/test_minimap.py. tests/test_chrome.py::test_settings_are_isolated asserts 'blueprint-viewer' not in settings path, but QSettings(org='blueprint-viewer') always has it: tester please assert on the tmp dir prefix instead.

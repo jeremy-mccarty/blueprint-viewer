@@ -24,7 +24,7 @@ def test_minimap_hidden_when_empty_shown_when_loaded(qtbot, bp_text):
     qtbot.waitUntil(lambda: mm.isHidden(), timeout=2000)
 
 
-def test_minimap_placed_bottom_right_within_viewport(qtbot, bp_text):
+def test_minimap_placed_bottom_left_within_viewport(qtbot, bp_text):
     w = MainWindow()
     qtbot.addWidget(w)
     w.show()
@@ -34,7 +34,7 @@ def test_minimap_placed_bottom_right_within_viewport(qtbot, bp_text):
     mm.place()
     vp = w.view.viewport().rect()
     assert vp.contains(mm.geometry())
-    assert mm.geometry().right() > vp.width() // 2 and mm.geometry().bottom() > vp.height() // 2
+    assert mm.geometry().left() < vp.width() // 2 and mm.geometry().bottom() > vp.height() // 2
 
 
 def test_minimap_click_recenters_main_view(qtbot, bp_text):
