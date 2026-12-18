@@ -1,0 +1,137 @@
+"""Rule-based Blueprint -> pseudocode. Builds a small IR; dialects.py renders it.
+
+IR expr: ("lit", text) | ("var", name) | ("call", name, [expr]) | ("op", op, a, b)
+IR stmt: ("call", name, [expr], result|None) | ("assign", var, expr)
+         | ("if", cond, [stmt], [stmt]) | ("seq", [[stmt], ...]) | ("comment", text)
+"""
+import re
+
+from app.blueprint.links import resolve_links
+from app.codegen import dialects
+
+MAX_CHAIN = 64
+MAX_EXPR = 16
+OPS = {"+", "-", "*", "/", ">", "<", "==", "!=", ">=", "<=", "&&", "||"}
+NO_ENTRY = "// no entry node"
+
+
+class _Walker:
+    def __init__(self, graph):
+        self.incoming = {}
+        self.outgoing = {}
+        for e in resolve_links(graph):
+            self.incoming[(e.dst_node.name, e.dst_pin.pin_id)] = e
+            self.outgoing.setdefault((e.src_node.name, e.src_pin.pin_id), []).append(e)
+
+    # -- helpers
+    @staticmethod
+    def _vis(node, direction_out, exec_):
+        return [p for p in node.pins if not p.hidden and (p.direction == "EGPD_Output") == direction_out
+                and (p.category == "exec") == exec_]
+
+    def exec_outs(self, node):
+        return self._vis(node, True, True)
+
+    def data_ins(self, node):
+        return [p for p in self._vis(node, False, False) if p.name != "self"]
+
+    def next_node(self, node, pin):
+        edges = self.outgoing.get((node.name, pin.pin_id), [])
+        return edges[0].dst_node if edges else None
+
+    @staticmethod
+    def temp(node, pin):
+        return re.sub(r"\W", "_", f"{node.display_name or node.name}_{pin.name}")
+
+    # -- expressions
+    def expr(self, node, pin, depth=0):
+        e = self.incoming.get((node.name, pin.pin_id))
+        if e is None or depth > MAX_EXPR:
+            return self.literal(pin)
+        src, spin = e.src_node, e.src_pin
+        cls = src.class_name
+        if "VariableGet" in cls:
+            return ("var", spin.name)
+        ins = self.data_ins(src)
+        is_exec = bool(self.exec_outs(src))
+        if (cls == "K2Node_PromotableOperator" or src.display_name in OPS) and len(ins) >= 2:
+            return ("op", src.display_name, self.expr(src, ins[0], depth + 1), self.expr(src, ins[1], depth + 1))
+        if "CallFunction" in cls and not is_exec:
+            return ("call", src.display_name, [self.expr(src, p, depth + 1) for p in ins])
+        if is_exec:
+            return ("var", self.temp(src, spin))
+        return ("call", src.display_name or src.name, [self.expr(src, p, depth + 1) for p in ins])
+
+    @staticmethod
+    def literal(pin):
+        v, c = pin.default_value, pin.category
+        if c in ("string", "name", "text"):
+            return ("lit", '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"')
+        if c == "bool":
+            return ("lit", "true" if v.lower() == "true" else "false")
+        if c in ("object", "class", "struct"):
+            return ("lit", v or "nullptr")
+        return ("lit", v or "0")
+
+    # -- statements
+    def chain(self, node, path=(), count=0):
+        out = []
+        while node is not None:
+            if node.name in path or count >= MAX_CHAIN:
+                out.append(("comment", f"loop back to {node.display_name or node.name}"))
+                break
+            path = path + (node.name,)
+            count += 1
+            cls, outs = node.class_name, self.exec_outs(node)
+            cont = None
+            if "IfThenElse" in cls:
+                cond = next((p for p in self.data_ins(node) if p.name.lower() == "condition"), None)
+                bodies = [self.chain(self.next_node(node, p), path, count) for p in outs[:2]]
+                while len(bodies) < 2:
+                    bodies.append([])
+                out.append(("if", self.expr(node, cond) if cond else ("lit", "false"), bodies[0], bodies[1]))
+            elif "ExecutionSequence" in cls:
+                out.append(("seq", [self.chain(self.next_node(node, p), path, count) for p in outs]))
+            else:
+                ins = self.data_ins(node)
+                if "VariableSet" in cls and ins:
+                    out.append(("assign", ins[0].name, self.expr(node, ins[0])))
+                elif "CallFunction" in cls:
+                    result = None
+                    for p in self._vis(node, True, False):
+                        if self.outgoing.get((node.name, p.pin_id)):
+                            result = self.temp(node, p)
+                            break
+                    out.append(("call", node.display_name or node.name,
+                                [self.expr(node, p) for p in ins], result))
+                else:
+                    out.append(("comment", f"TODO unsupported: {cls} {node.display_name}".rstrip()))
+                cont = next((p for p in outs if p.name == "then"), outs[0] if outs else None)
+                node = self.next_node(node, cont) if cont else None
+                continue
+            break
+        return out
+
+    def entries(self, graph):
+        ev = [n for n in graph.nodes if "Event" in n.class_name]
+        if not ev:
+            ev = [n for n in graph.nodes if self.exec_outs(n)
+                  and not any(p.category == "exec" and p.direction != "EGPD_Output" for p in n.pins)]
+        return sorted(ev, key=lambda n: (n.y, n.x))
+
+
+def build_ir(graph):
+    w = _Walker(graph)
+    funcs = []
+    for n in w.entries(graph):
+        outs = w.exec_outs(n)
+        first = next((p for p in outs if p.name == "then"), outs[0] if outs else None)
+        body = w.chain(w.next_node(n, first)) if first else []
+        funcs.append((n.display_name or n.name, body))
+    return funcs
+
+
+def generate(graph, dialect: str = "cpp") -> str:
+    funcs = build_ir(graph)
+    return dialects.get(dialect).render(funcs) if funcs else NO_ENTRY if graph.nodes else \
+        "// empty graph: paste Blueprint text and Render"
