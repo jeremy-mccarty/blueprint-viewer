@@ -20,7 +20,7 @@ BASE = {
     "node.shadow": "#80000000", "header.text": "#ffffff",
     "header.event": "#3C1E1E", "header.function": "#1E3C5C", "header.pure": "#1E4A2E",
     "header.variable": "#1E3C1E", "header.macro": "#3C1E3C", "header.flow": "#4A4A4A",
-    "header.material": "#2E4A3C", "header.default": "#2A2A2A",
+    "header.material": "#2E4A3C", "header.struct": "#1E6C70", "header.default": "#2A2A2A",
     "pin.exec": "#FFFFFF", "pin.bool": "#E81828", "pin.int": "#0099FF", "pin.float": "#31D843",
     "pin.real": "#31D843", "pin.string": "#FFB000", "pin.name": "#CC66FF", "pin.text": "#E070B0",
     "pin.object": "#00CCFF", "pin.struct": "#FFD700", "pin.vector": "#FFC107", "pin.byte": "#006B5C",
@@ -165,6 +165,8 @@ QScrollBar:horizontal {{ background: transparent; height: 10px; margin: 0; }}
 QScrollBar::handle {{ background: {g('panel.border')}; border-radius: 4px; min-height: 24px; min-width: 24px; }}
 QScrollBar::handle:hover {{ background: {g('text.dim')}; }}
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; border: none; width: 0; height: 0; }}
+QToolButton[tabclose="true"] {{ color: {g('text.dim')}; border: none; padding: 0 4px; background: transparent; }}
+QToolButton[tabclose="true"]:hover, QToolButton[tabclose="true"]:pressed {{ color: #E05050; background: transparent; }}
 QToolTip {{ background: {g('panel.bg')}; color: {g('panel.fg')}; border: 1px solid {g('panel.border')}; }}
 QLabel[crumb="true"] {{ font-size: {int(g('font.size')) + 3}pt; }}
 QGraphicsView {{ border: none; }}

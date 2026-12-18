@@ -56,6 +56,7 @@
   "header.gradient": 1,
   "shadow.dx": 2,
   "shadow.dy": 3,
-  "shadow.blur": 6
+  "shadow.blur": 6,
+  "header.struct": "#1E6C70"
  }
 }

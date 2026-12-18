@@ -20,14 +20,14 @@
   "grid.step_major": 128,
   "node.body": "#E6161616",
   "node.border": "#3A3A3A",
-  "node.border_selected": "#E5A00D",
+  "node.border_selected": "#FFFFFF",
   "node.text": "#DADADA",
   "node.text_dim": "#8A8A8A",
-  "node.radius": 4,
+  "node.radius": 5,
   "node.header_h": 22,
-  "node.row_h": 18,
+  "node.row_h": 20,
   "node.font": "Roboto,Segoe UI,Noto Sans,DejaVu Sans",
-  "node.font_size": 8.5,
+  "node.font_size": 10,
   "node.shadow": "#70000000",
   "header.text": "#F2F2F2",
   "header.event": "#8E1515",
@@ -82,6 +82,7 @@
   "panel.alt": "#2B2B2B",
   "hover": "#3A3A3A",
   "primary": "#0F6FDA",
-  "tab.accent": "#0A84FF"
+  "tab.accent": "#0A84FF",
+  "header.struct": "#1F6B63"
  }
 }

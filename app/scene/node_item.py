@@ -1,5 +1,5 @@
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPen
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QFont, QLinearGradient, QPen, QPolygonF
 from PySide6.QtWidgets import QGraphicsObject
 
 from app import theme
@@ -108,6 +108,10 @@ class NodeItem(QGraphicsObject):
         else:
             painter.setBrush(head)
         painter.drawRoundedRect(QRectF(1, 1, w - 2, hh), radius - 1, radius - 1)
+        hl = t.color("node.border").lighter(150)
+        hl.setAlpha(120)
+        painter.setPen(QPen(hl, 1))
+        painter.drawLine(QPointF(radius, hh + 0.5), QPointF(w - radius, hh + 0.5))
         if self.node.comment:
             self._paint_bubble(painter, t)
         font = layout.node_font()
@@ -116,7 +120,13 @@ class NodeItem(QGraphicsObject):
         bold = QFont(font)
         bold.setBold(True)
         painter.setFont(bold)
-        painter.drawText(QRectF(layout.PAD, 0, w - 2 * layout.PAD, hh),
+        icon = layout.kind_icon(self.node)
+        tx = layout.PAD + (layout.ICON_W if icon else 0)
+        if icon:
+            self._paint_icon(painter, icon, layout.PAD + 5, 11 if not self.node.subtitle else 11, t)
+            painter.setFont(bold)
+            painter.setPen(t.color("header.text"))
+        painter.drawText(QRectF(tx, 0, w - tx - layout.PAD, hh),
                          Qt.AlignVCenter | Qt.AlignLeft if not self.node.subtitle else Qt.AlignTop | Qt.AlignLeft,
                          node_title(self.node))
         if self.node.subtitle:
@@ -144,6 +154,30 @@ class NodeItem(QGraphicsObject):
             else:
                 painter.setPen(t.color("node.text"))
                 painter.drawText(QRectF(0, y, w - layout.PIN_R - 6, rh), Qt.AlignVCenter | Qt.AlignRight, text)
+
+    def _paint_icon(self, painter, icon, cx, cy, t):
+        col = t.color("header.text")
+        painter.setPen(QPen(col, 1.4))
+        painter.setBrush(Qt.NoBrush)
+        if icon == "event":
+            painter.setBrush(col)
+            painter.drawPolygon(QPolygonF([QPointF(cx - 4, cy - 5), QPointF(cx + 5, cy), QPointF(cx - 4, cy + 5)]))
+        elif icon == "macro":
+            painter.drawRect(QRectF(cx - 4, cy - 4, 8, 8))
+        elif icon == "struct":
+            painter.drawEllipse(QPointF(cx, cy), 4, 4)
+        elif icon == "cast":
+            painter.drawLine(QPointF(cx - 4, cy - 4), QPointF(cx + 1, cy))
+            painter.drawLine(QPointF(cx + 1, cy), QPointF(cx - 4, cy + 4))
+            painter.drawLine(QPointF(cx + 2, cy - 4), QPointF(cx + 5, cy))
+            painter.drawLine(QPointF(cx + 5, cy), QPointF(cx + 2, cy + 4))
+        else:  # function: italic f
+            f = QFont(layout.node_font())
+            f.setItalic(True)
+            f.setBold(True)
+            painter.setFont(f)
+            painter.setPen(col)
+            painter.drawText(QRectF(cx - 6, cy - 8, 12, 16), Qt.AlignCenter, "f")
 
     def _paint_pill(self, painter, t, body):
         pin = layout.outputs(self.node)[0]

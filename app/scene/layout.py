@@ -15,6 +15,8 @@ def node_kind(node) -> str:
     c = node.class_name or ""
     if c.startswith("MaterialExpression") or c == "MaterialGraphNode":
         return "material"
+    if "MakeStruct" in c or "BreakStruct" in c or (node.display_name or "").startswith(("Make", "Break")):
+        return "struct"
     if "Event" in c:
         return "event"
     if "Variable" in c:
@@ -23,6 +25,8 @@ def node_kind(node) -> str:
         return "macro"
     if any(k in c for k in ("IfThenElse", "ExecutionSequence", "Switch")):
         return "flow"
+    if "Operator" in c or "MathExpression" in c:
+        return "pure"
     if "CallFunction" in c:
         has_exec = any(p.category == "exec" for p in node.pins if not p.hidden)
         return "function" if has_exec else "pure"
@@ -74,6 +78,17 @@ def node_font() -> QFont:
 SUBTITLE_H = 11
 
 
+ICON_W = 15
+
+
+def kind_icon(node):
+    """Small header glyph id, or None."""
+    k = node_kind(node)
+    if "DynamicCast" in (node.class_name or ""):
+        return "cast"
+    return k if k in ("event", "function", "macro", "struct") else None
+
+
 def is_pill(node) -> bool:
     return "VariableGet" in (node.class_name or "") and len(outputs(node)) == 1 and not inputs(node)
 
@@ -99,7 +114,8 @@ def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     rw = max([text_width(pin_label(p), font) for p in outs] + [0])
     bold = QFont(font)
     bold.setBold(True)
-    title = max(text_width(node_title(node), bold), text_width(node.subtitle, font) * 0.9) + 2 * PAD + 6
+    icon_w = 0 if kind_icon(node) is None else ICON_W
+    title = icon_w + max(text_width(node_title(node), bold), text_width(node.subtitle, font) * 0.9) + 2 * PAD + 6
     w = max(MIN_W, title, lw + rw + 4 * PAD + 2 * PIN_R + 12)
     h = header_h + rows * row_h + 2 * PAD
     return w, h

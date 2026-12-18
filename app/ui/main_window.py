@@ -44,7 +44,6 @@ class MainWindow(QMainWindow):
         self.scene = GraphScene(self)
         self.view = GraphView(self.scene)
         self.tabs = QTabWidget()
-        self.tabs.setTabsClosable(True)
         page = QWidget()
         page_lay = QVBoxLayout(page)
         page_lay.setContentsMargins(0, 0, 0, 0)
@@ -66,7 +65,11 @@ class MainWindow(QMainWindow):
         page_lay.addWidget(crumbs)
         page_lay.addWidget(self.view, 1)
         self.tabs.addTab(page, "Event Graph")
-        self.tabs.tabCloseRequested.connect(lambda _i: None)  # single graph: close is cosmetic
+        close = QToolButton(text="\u2715")  # grey x, red on hover (see QSS); single graph so it is cosmetic
+        close.setProperty("tabclose", True)
+        close.setAutoRaise(True)
+        self.tabs.tabBar().setTabButton(0, self.tabs.tabBar().ButtonPosition.RightSide, close)
+        self.setTabPosition(Qt.AllDockWidgetAreas, QTabWidget.North)
         self.setCentralWidget(self.tabs)
 
         self.text = QPlainTextEdit()
