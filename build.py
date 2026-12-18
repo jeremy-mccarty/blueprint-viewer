@@ -42,6 +42,7 @@ PYINSTALLER_ARGS = [
     "--windowed",
     "--paths", BASE_DIR,  # `app` is a package: import as app.*
     "--add-data", f"{os.path.join(BASE_DIR, 'app', 'themes')}{os.pathsep}app/themes",
+    "--add-data", f"{os.path.join(BASE_DIR, 'assets', 'BlueprintViewer.png')}{os.pathsep}assets",
     *[f"--exclude-module={m}" for m in EXCLUDES],
     ENTRY_POINT
 ]

@@ -68,7 +68,7 @@ jobs:
       - name: Build Linux AppImage
         if: runner.os == 'Linux'
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data app/themes:app/themes app/main.py
+          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data app/themes:app/themes --add-data assets/BlueprintViewer.png:assets app/main.py
 
           # AppDir structure
           mkdir -p AppDir/usr/bin
@@ -99,7 +99,7 @@ jobs:
       - name: Build Windows executable
         if: runner.os == 'Windows'
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data "app/themes;app/themes" app/main.py
+          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data "app/themes;app/themes" --add-data "assets/BlueprintViewer.png;assets" app/main.py
           copy dist\BlueprintViewer.exe release\BlueprintViewer-Windows.exe
         shell: powershell
 
@@ -107,7 +107,7 @@ jobs:
       - name: Build macOS executable
         if: runner.os == 'macOS'
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data app/themes:app/themes app/main.py
+          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data app/themes:app/themes --add-data assets/BlueprintViewer.png:assets app/main.py
           cp dist/BlueprintViewer release/BlueprintViewer-macOS
 
       # ---------------- Upload artifact ----------------
