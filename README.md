@@ -26,10 +26,10 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
   wrapped at 100 cols); a dropdown switches C++/AngelScript to compact attached braces (LLVM style). The choice is remembered.
   Entry points get real signatures (typed params from event pins), locals are typed from pin categories, single-use
   pure expressions are inlined, shared ones are computed once. Branch -> if/else, Sequence -> `// Then N` blocks,
-  loops, Cast -> `if (auto* X = Cast<T>(Obj))`, Delay -> latent note (`Sleep()` in AngelScript/Verse), unsupported
+  loops, Cast -> `if (auto* X = Cast<T>(Obj))` (unknown target type falls back to `UObject` with a TODO), Delay -> latent note (`Sleep()` in AngelScript/Verse), unsupported
   nodes -> one `// TODO: <Title> (<kind>)` line. If `clang-format` is on PATH, a "clang-format" checkbox formats the C++
   through it (`BreakBeforeBraces` follows the selected style, 4 spaces); built-in output is the fallback.
-- Code panel is syntax-highlighted in Visual Studio Dark colors (keywords, types, functions, strings, numbers,
+- The code panel is syntax-highlighted in Visual Studio Dark colors (keywords, types, functions, strings, numbers,
   enum members, Unreal macros) with bracket-pair coloring that follows nesting across wrapped lines; the colors are
   `syntax.*` tokens in `app/themes/editor.json`.
 - Click a node to highlight the code lines it produced; click a code line to select its node.
