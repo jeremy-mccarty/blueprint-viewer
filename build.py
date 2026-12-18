@@ -8,7 +8,7 @@ import importlib.util
 if importlib.util.find_spec("PyInstaller") is None:
     print("PyInstaller not found. Installing it now...")
     subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", "pip"], check=True)
-    subprocess.run([sys.executable, "-m", "pip", "install", "pyinstaller==6.19.0"], check=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements.txt", "pyinstaller==6.19.0"], check=True)
 
 # ---------------- Debug info ----------------
 print(f"Python executable: {sys.executable}")
@@ -31,12 +31,18 @@ os.makedirs(RELEASE_DIR, exist_ok=True)
 APP_NAME = "BlueprintViewer"
 ENTRY_POINT = os.path.join(BASE_DIR, "app", "main.py")
 
+EXCLUDES = ["PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtPdf",
+            "PySide6.Qt3DCore", "PySide6.QtQml", "PySide6.QtQuick"]
+
 PYINSTALLER_ARGS = [
     sys.executable, "-m", "PyInstaller",
     "--noconfirm",
     "--onefile",
     f"--name={APP_NAME}",
-    "--paths", os.path.join(BASE_DIR, "app"),  # ensures package imports work
+    "--windowed",
+    "--paths", BASE_DIR,  # `app` is a package: import as app.*
+    "--add-data", f"{os.path.join(BASE_DIR, 'app', 'themes')}{os.pathsep}app/themes",
+    *[f"--exclude-module={m}" for m in EXCLUDES],
     ENTRY_POINT
 ]
 
@@ -80,7 +86,7 @@ elif sys.platform.startswith("linux"):
 Name={APP_NAME}
 Exec={APP_NAME}
 Icon={APP_NAME}
-Terminal=true
+Terminal=false
 Type=Application
 Categories=Utility;
 """)

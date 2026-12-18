@@ -6,8 +6,32 @@ on:
       - 'v*'  # Trigger on version tags like v1.0.6
 
 jobs:
+  test:
+    name: Test (offscreen Qt)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.12
+
+      - name: Install system libraries for Qt offscreen
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libgl1
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run tests
+        run: QT_QPA_PLATFORM=offscreen pytest -q
+
   build:
     name: Build on ${{ matrix.os }}
+    needs: test
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -35,8 +59,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pyinstaller==6.19.0
+          pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Create release folder
         run: mkdir -p release
@@ -45,7 +68,7 @@ jobs:
       - name: Build Linux AppImage
         if: runner.os == 'Linux'
         run: |
-          pyinstaller --noconfirm --onefile --name BlueprintViewer app/main.py
+          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data app/themes:app/themes app/main.py
 
           # AppDir structure
           mkdir -p AppDir/usr/bin
@@ -56,7 +79,7 @@ jobs:
           Name=BlueprintViewer
           Exec=BlueprintViewer
           Icon=BlueprintViewer
-          Terminal=true
+          Terminal=false
           Type=Application
           Categories=Utility;" > AppDir/usr/share/applications/BlueprintViewer.desktop
 
@@ -76,7 +99,7 @@ jobs:
       - name: Build Windows executable
         if: runner.os == 'Windows'
         run: |
-          pyinstaller --noconfirm --onefile --name BlueprintViewer app/main.py
+          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data "app/themes;app/themes" app/main.py
           copy dist\BlueprintViewer.exe release\BlueprintViewer-Windows.exe
         shell: powershell
 
@@ -84,7 +107,7 @@ jobs:
       - name: Build macOS executable
         if: runner.os == 'macOS'
         run: |
-          pyinstaller --noconfirm --onefile --name BlueprintViewer app/main.py
+          pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer --paths . --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets --exclude-module PySide6.QtPdf --exclude-module PySide6.Qt3DCore --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --add-data app/themes:app/themes app/main.py
           cp dist/BlueprintViewer release/BlueprintViewer-macOS
 
       # ---------------- Upload artifact ----------------

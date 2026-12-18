@@ -2,7 +2,7 @@
 
 Visualize Unreal Engine Blueprints and Material nodes as interactive graphs. Desktop app for Linux, Windows and macOS.
 
-[![Python](https://img.shields.io/badge/python-3.8%2B-blue)](https://www.python.org/) [![Latest Release](https://img.shields.io/github/v/release/jeremy-mccarty/blueprint-viewer?logo=github&label=Release&color=blue)](https://github.com/jeremy-mccarty/blueprint-viewer/releases/latest) [![Build](https://github.com/jeremy-mccarty/blueprint-viewer/actions/workflows/build.yml/badge.svg)](https://github.com/jeremy-mccarty/blueprint-viewer/actions/workflows/build.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/) [![Latest Release](https://img.shields.io/github/v/release/jeremy-mccarty/blueprint-viewer?logo=github&label=Release&color=blue)](https://github.com/jeremy-mccarty/blueprint-viewer/releases/latest) [![Build](https://github.com/jeremy-mccarty/blueprint-viewer/actions/workflows/build.yml/badge.svg)](https://github.com/jeremy-mccarty/blueprint-viewer/actions/workflows/build.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ![Blueprint Viewer screenshot](assets/blueprint_viewer_example.png)
 
@@ -13,24 +13,25 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 ## Features
 
 - Paste Unreal Engine Blueprint or Material text exports and see them as a node graph.
-- Nodes, pins and wires, with pins colored by type (exec or data).
-- Material nodes colored by type, with simplified names.
-- Nodes resize to fit their pins, and you can drag them around.
-- Zoom with the mouse wheel, pan by dragging.
-- Export the graph as a PNG with custom background and wire colors.
-- Shortcuts: Ctrl+A select all, Ctrl+Z / Ctrl+Y undo and redo.
-- Dark UI built with Tkinter and sv_ttk.
+- Unreal-style nodes: colored headers, inputs left, outputs right, exec triangles and typed data pins, bezier wires.
+- Drag nodes (wires follow), zoom with the mouse wheel, pan by dragging empty space, `F` to fit.
+- Search nodes by name, class or pin.
+- Switchable themes (View > Theme), remembered between runs.
+- Offline, rule-based pseudocode panel (C++, AngelScript, Verse-style) with Copy. Heuristic: expect edits.
+- Export the graph as PNG.
+- Clipboard detection offers to render a freshly copied Blueprint.
+- Built with PySide6 (Qt).
 
 ## Usage
 
 1. Paste your Blueprint text into the text area.
 2. Click **Render**.
-3. Zoom with the mouse wheel and pan by dragging.
+3. Zoom with the mouse wheel and pan by dragging. Press `F` to fit.
 4. Click **Clear** to reset the text and canvas.
 
 ## Run from source
 
-Requires Python 3.8+.
+Requires Python 3.10+ (CI uses 3.12).
 
 ```bash
 git clone https://github.com/jeremy-mccarty/blueprint-viewer.git
@@ -38,15 +39,22 @@ cd blueprint-viewer
 python -m venv venv
 source venv/bin/activate        # Windows (PowerShell): .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python app/main.py
+python -m app.main
+```
+
+## Test
+
+```bash
+pip install -r requirements-dev.txt
+QT_QPA_PLATFORM=offscreen pytest -q
 ```
 
 ## Build
 
-Make a standalone executable with PyInstaller. The result lands in `dist/`.
+Make a standalone executable with PyInstaller. The result lands in `release/`. Onefile PySide6 builds are roughly 80-150 MB and start in a few seconds. Only the Linux flow was exercised locally; Windows and macOS builds run in CI only.
 
 ```bash
-pyinstaller --noconfirm --onefile --windowed --name BlueprintViewer app/main.py
+python build.py   # or see .github/workflows/build.yml for the raw pyinstaller flags
 ```
 
 Pushing a version tag such as `v1.0.0` makes GitHub Actions build Windows, macOS and Linux executables and attach them to a new release.
