@@ -270,7 +270,7 @@ def test_comment_rewrapped_around_contained_nodes():
     sz = sizes_for(g)
     for n in g.nodes:
         n.x, n.y = n.x * 2, n.y * 2
-    box = Node("Box", class_name="Comment", x=-100, y=-100, width=4000, height=3000)
+    box = Node("Box", class_name="Comment", x=-1000, y=-1000, width=5000, height=5000)  # covers every original position
     g.nodes.append(box)
     r = layout_graph(g, sizes=sz)
     assert "Box" in r.comments

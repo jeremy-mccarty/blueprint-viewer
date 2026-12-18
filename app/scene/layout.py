@@ -7,8 +7,12 @@ from app.blueprint.titles import node_title
 HEADER_H = 24  # defaults; live values come from theme tokens via metrics()
 ROW_H = 18
 PAD = 6
-MIN_W = 120
-PIN_R = 5
+PAD_BOTTOM = 10
+MIN_W = 140
+PIN_R = 8      # halo radius of a pin glyph
+LABEL_GAP = 8  # glyph edge -> label
+TITLE_TOP = 8  # header top -> title text top
+TITLE_H = 18
 
 
 def node_kind(node) -> str:
@@ -84,7 +88,7 @@ def node_font() -> QFont:
     return f
 
 
-SUBTITLE_H = 11
+SUBTITLE_H = 15
 
 
 ICON_W = 15
@@ -108,6 +112,20 @@ def header_height(node) -> int:
     return metrics()[0] + (SUBTITLE_H if node.subtitle else 0)
 
 
+def title_font() -> QFont:
+    f = QFont(node_font())
+    f.setPointSizeF(f.pointSizeF() + 2)
+    f.setWeight(QFont.DemiBold)
+    return f
+
+
+def subtitle_font() -> QFont:
+    f = QFont(node_font())
+    f.setItalic(True)
+    f.setPointSizeF(max(6.0, f.pointSizeF() - 2))
+    return f
+
+
 def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     """-> (width, height) in scene units."""
     mh, mr = metrics()
@@ -121,10 +139,9 @@ def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     lw = max([text_width(pin_label(p), font) + (text_width(p.default_value, font) + 6 if p.default_value and p.category != "exec" else 0)
               for p in ins] + [0])
     rw = max([text_width(pin_label(p), font) for p in outs] + [0])
-    bold = QFont(font)
-    bold.setBold(True)
+    bold = title_font()
     icon_w = 0 if kind_icon(node) is None else ICON_W
-    title = icon_w + max(text_width(node_title(node), bold), text_width(node.subtitle, font) * 0.9) + 2 * PAD + 6
-    w = max(MIN_W, title, lw + rw + 2 * pin_inset() + 2 * (PIN_R + 6) + 12)
-    h = header_h + rows * row_h + 2 * PAD
+    title = icon_w + max(text_width(node_title(node), bold), text_width(node.subtitle, subtitle_font())) + 2 * PAD + 6
+    w = max(MIN_W, title, lw + rw + 2 * pin_inset() + 2 * (PIN_R + LABEL_GAP) + 16)
+    h = header_h + PAD + rows * row_h + PAD_BOTTOM
     return w, h

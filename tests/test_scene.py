@@ -68,7 +68,7 @@ def test_node_size_height_and_min_width():
     n = Node("a", display_name="A", pins=ins + [Pin("9", "o", "EGPD_Output")])
     w, h = layout.node_size(n)
     hh, rh = layout.metrics()
-    assert h == hh + 3 * rh + 2 * layout.PAD
+    assert h == hh + 3 * rh + layout.PAD + layout.PAD_BOTTOM
     assert w >= layout.MIN_W
 
 

@@ -1,5 +1,5 @@
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QPolygonF
+from PySide6.QtGui import QColor, QPen, QPolygonF
 from PySide6.QtWidgets import QGraphicsItem
 
 from app import theme
@@ -36,26 +36,25 @@ class PinItem(QGraphicsItem):
         t = theme.current()
         r = layout.PIN_R
         col = t.pin_color(self.pin.category)
-        glow = int(t.get("pin.glow"))
-        if glow:
-            gc = type(col)(col)
-            gc.setAlpha(glow)
-            painter.setPen(Qt.NoPen)
-            painter.setBrush(gc)
-            painter.drawEllipse(QPointF(0, 0), r + 1.5, r + 1.5)
-        painter.setPen(col)
-        filled = any(w.scene() for w in self.wires) or self.highlight or not int(t.get("pin.hollow"))
-        painter.setBrush(col if filled else Qt.NoBrush)
+        connected = any(w.scene() for w in self.wires) or self.highlight
+        halo = QColor(col)
+        painter.setPen(Qt.NoPen)
         if self.pin.category == "exec":
-            painter.drawPolygon(QPolygonF([QPointF(-r, -r), QPointF(r, 0), QPointF(-r, r)]))
+            halo = QColor(140, 140, 140, 150 if connected else 90)
+            painter.setBrush(halo)
+            painter.drawEllipse(QPointF(0, 0), r, r)
+            a = r * 0.5
+            poly = QPolygonF([QPointF(-a * 0.7, -a), QPointF(a, 0), QPointF(-a * 0.7, a)])
+            painter.setPen(QPen(col, 1.5))
+            painter.setBrush(col if connected else Qt.NoBrush)
+            painter.drawPolygon(poly)
             return
-        shape, d = t.get("pin.shape"), r - 1
-        if shape == "diamond":
-            painter.drawPolygon(QPolygonF([QPointF(0, -r), QPointF(r, 0), QPointF(0, r), QPointF(-r, 0)]))
-        elif shape == "square":
-            painter.drawRect(QRectF(-d, -d, 2 * d, 2 * d))
-        else:
-            painter.drawEllipse(QPointF(0, 0), d, d)
+        halo.setAlpha(70)
+        painter.setBrush(halo)
+        painter.drawEllipse(QPointF(0, 0), r, r)
+        painter.setPen(QPen(col, 1.6))
+        painter.setBrush(col if connected else Qt.NoBrush)
+        painter.drawEllipse(QPointF(0, 0), r * 0.62, r * 0.62)
 
     # ---- links come straight from the wires built at render time (no recompute per mouse move)
     def linked(self):

@@ -16,7 +16,7 @@ BASE = {
     "grid.step_minor": 16, "grid.step_major": 128,
     "node.body": "#444444", "node.border": "#aaaaaa", "node.border_selected": "#ffffff",
     "node.text": "#ffffff", "node.text_dim": "#999999", "node.radius": 6,
-    "node.header_h": 24, "node.row_h": 18, "node.font": "Sans Serif", "node.font_size": 9,
+    "node.header_h": 34, "node.row_h": 26, "node.font": "Sans Serif", "node.font_size": 9,
     "node.shadow": "#80000000", "header.text": "#ffffff",
     "header.event": "#3C1E1E", "header.function": "#1E3C5C", "header.pure": "#1E4A2E",
     "header.variable": "#1E3C1E", "header.macro": "#3C1E3C", "header.flow": "#4A4A4A",
@@ -29,7 +29,7 @@ BASE = {
     "pin.interface": "#EEFFC7", "pin.delegate": "#FF3838", "pin.material": "#FFFFFF", "pin.wildcard": "#808080",
     "pin.glow": 0, "canvas.watermark": 0, "grid.axis": "", "header.horizontal": 0, "node.comment_bubble": "#C8D8D8D8",
     "node.subtitle": "#B0B0B0", "overlay.text": "#14FFFFFF",
-    "pin.inset": 12, "hover": "#3A3A3A", "primary": "#0F6FDA", "panel.alt": "#2A2A2A", "tab.accent": "#0A84FF",
+    "pin.inset": 16, "hover": "#3A3A3A", "primary": "#0F6FDA", "panel.alt": "#2A2A2A", "tab.accent": "#0A84FF",
     # optional visuals (0 = off)
     "header.gradient": 0, "shadow.dx": 0, "shadow.dy": 0, "shadow.blur": 0, "select.glow": 0,
     "hover.color": "#ffffff", "pin.shape": "circle", "pin.hollow": 1, "wire.glow": 0, "wire.glow_width": 6,

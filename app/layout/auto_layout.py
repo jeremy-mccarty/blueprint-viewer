@@ -28,7 +28,7 @@ def default_pin_y(node, pin):
     same = sorted((p for p in node.pins if not p.hidden and (p.direction == "EGPD_Output") == out),
                   key=lambda p: p.category != "exec")  # exec rows first, like the renderer
     row = same.index(pin) if pin in same else 0
-    return 22 + (11 if node.subtitle else 0) + 6 + row * 20 + 10
+    return 34 + (15 if node.subtitle else 0) + 6 + row * 26 + 13
 
 
 def _vis(node):

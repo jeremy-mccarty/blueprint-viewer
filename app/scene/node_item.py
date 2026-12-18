@@ -104,7 +104,7 @@ class NodeItem(QGraphicsObject):
         if self.isSelected():
             self._paint_glow(painter, t, body, radius)
         key = "node.border_selected" if self.isSelected() else "hover.color" if self.hovered else "node.border"
-        painter.setPen(QPen(t.color(key), 2.0 if self.hot() else 1.0))
+        painter.setPen(QPen(t.color(key), 2.0 if self.hot() else 1.5))
         painter.setBrush(t.color("node.body"))
         painter.drawRoundedRect(body, radius, radius)
         painter.setPen(Qt.NoPen)
@@ -131,46 +131,36 @@ class NodeItem(QGraphicsObject):
         if self.node.comment:
             self._paint_bubble(painter, t)
         font = layout.node_font()
-        painter.setFont(font)
-        painter.setPen(t.color("header.text"))
-        bold = QFont(font)
-        bold.setBold(True)
-        painter.setFont(bold)
         icon = layout.kind_icon(self.node)
         tx = layout.PAD + (layout.ICON_W if icon else 0)
+        title_cy = layout.TITLE_TOP + layout.TITLE_H / 2
         if icon:
-            self._paint_icon(painter, icon, layout.PAD + 5, 11 if not self.node.subtitle else 11, t)
-            painter.setFont(bold)
-            painter.setPen(t.color("header.text"))
-        painter.drawText(QRectF(tx, 0, w - tx - layout.PAD, hh),
-                         Qt.AlignVCenter | Qt.AlignLeft if not self.node.subtitle else Qt.AlignTop | Qt.AlignLeft,
-                         node_title(self.node))
+            self._paint_icon(painter, icon, layout.PAD + 6, title_cy, t)
+        painter.setFont(layout.title_font())
+        painter.setPen(t.color("header.text"))
+        painter.drawText(QRectF(tx, layout.TITLE_TOP, w - tx - layout.PAD, layout.TITLE_H),
+                         Qt.AlignVCenter | Qt.AlignLeft, node_title(self.node))
         if self.node.subtitle:
-            small = QFont(font)
-            small.setItalic(True)
-            small.setPointSizeF(max(5.5, font.pointSizeF() - 2))
-            painter.setFont(small)
+            painter.setFont(layout.subtitle_font())
             painter.setPen(t.color("node.subtitle"))
-            painter.drawText(QRectF(layout.PAD, hh - layout.SUBTITLE_H - 2, w - 2 * layout.PAD, layout.SUBTITLE_H + 2),
-                             Qt.AlignVCenter | Qt.AlignLeft, self.node.subtitle)
-            painter.setFont(font)
+            painter.drawText(QRectF(layout.PAD + 2, layout.TITLE_TOP + layout.TITLE_H + 3, w - 2 * layout.PAD,
+                                    layout.SUBTITLE_H - 3), Qt.AlignVCenter | Qt.AlignLeft, self.node.subtitle)
         painter.setFont(font)
         inset = layout.pin_inset()
+        gap = layout.PIN_R + layout.LABEL_GAP
         for pi in self.pin_items.values():
             pin = pi.pin
             text = layout.pin_label(pin)
             y = pi.pos().y() - rh / 2
+            painter.setPen(t.color("node.text"))
             if pi.side == "left":
-                painter.setPen(t.color("node.text"))
-                painter.drawText(QRectF(inset + layout.PIN_R + 6, y, w, rh), Qt.AlignVCenter | Qt.AlignLeft, text)
+                painter.drawText(QRectF(inset + gap, y, w, rh), Qt.AlignVCenter | Qt.AlignLeft, text)
                 if not pi.wires and pin.category != "exec" and pin.default_value:
-                    x = inset + layout.PIN_R + 10 + layout.text_width(text, font)
+                    x = inset + gap + layout.text_width(text, font) + 8
                     painter.setPen(t.color("node.text_dim"))
-                    painter.drawText(QRectF(x, y, w - x, rh), Qt.AlignVCenter | Qt.AlignLeft,
-                                     pin.default_value)
+                    painter.drawText(QRectF(x, y, w - x, rh), Qt.AlignVCenter | Qt.AlignLeft, pin.default_value)
             else:
-                painter.setPen(t.color("node.text"))
-                painter.drawText(QRectF(0, y, w - inset - layout.PIN_R - 6, rh), Qt.AlignVCenter | Qt.AlignRight, text)
+                painter.drawText(QRectF(0, y, w - inset - gap, rh), Qt.AlignVCenter | Qt.AlignRight, text)
 
     def _paint_icon(self, painter, icon, cx, cy, t):
         col = t.color("header.text")
