@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (QDockWidget, QFileDialog, QHBoxLayout, QMainWindo
 from app import theme
 from app.blueprint.parser import parse_blueprint_text
 from app.ui.code_panel import CodePanel
+from app.services import recent
+from app.services.export import export_svg
 from app.scene.node_item import NodeItem
 from app.scene.scene import GraphScene
 from app.scene.view import GraphView
@@ -49,6 +51,11 @@ class MainWindow(QMainWindow):
         act = QAction("Export PNG...", self)
         act.triggered.connect(lambda: self.export_png())
         menu.addAction(act)
+        svg = QAction("Export SVG...", self)
+        svg.triggered.connect(lambda: self.export_svg())
+        menu.addAction(svg)
+        self.recent_menu = menu.addMenu("Recent")
+        self.refresh_recent()
         quit_ = QAction("Quit", self)
         quit_.triggered.connect(self.close)
         menu.addAction(quit_)
@@ -104,6 +111,9 @@ class MainWindow(QMainWindow):
         self.scene.load_graph(graph)
         self.graph = graph
         self.code_panel.set_graph(graph)
+        if graph.nodes:
+            recent.add(self.settings, self.text.toPlainText())
+            self.refresh_recent()
         self.apply_search(self.search.text())
         self.view.fit()
         self.clip_action.setVisible(False)
@@ -149,6 +159,20 @@ class MainWindow(QMainWindow):
     def paste_and_render(self):
         self.text.setPlainText(QGuiApplication.clipboard().text())
         self.render()
+
+    def refresh_recent(self):
+        self.recent_menu.clear()
+        for item in recent.load(self.settings):
+            act = self.recent_menu.addAction(item["label"][:60])
+            act.triggered.connect(lambda _c=False, t=item["text"]: (self.text.setPlainText(t), self.render()))
+        self.recent_menu.setEnabled(not self.recent_menu.isEmpty())
+
+    def export_svg(self, path=None):
+        if path is None:
+            path, _ = QFileDialog.getSaveFileName(self, "Export SVG", "blueprint.svg", "SVG (*.svg)")
+            if not path:
+                return False
+        return export_svg(self.scene, path)
 
     def export_png(self, path=None):
         if path is None:
