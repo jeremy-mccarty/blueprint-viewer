@@ -1,0 +1,18 @@
+Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_0" ExportPath="/Script/UnrealEd.MaterialGraphNode'/Game/M.M:MaterialGraph.MaterialGraphNode_0'"
+   Begin Object Class=/Script/Engine.MaterialExpressionConstant Name="MaterialExpressionConstant_0" ExportPath="/Script/Engine.MaterialExpressionConstant'/Game/M.M:MaterialExpressionConstant_0'"
+   End Object
+   MaterialExpression="/Script/Engine.MaterialExpressionConstant'MaterialExpressionConstant_0'"
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=A1000000000000000000000000000001,PinName="Output",Direction="EGPD_Output",LinkedTo=(MaterialGraphNode_1 B1000000000000000000000000000001,),)
+End Object
+Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_1" ExportPath="/Script/UnrealEd.MaterialGraphNode'/Game/M.M:MaterialGraph.MaterialGraphNode_1'"
+   Begin Object Class=/Script/Engine.MaterialExpressionMultiply Name="MaterialExpressionMultiply_0" ExportPath="/Script/Engine.MaterialExpressionMultiply'/Game/M.M:MaterialExpressionMultiply_0'"
+   End Object
+   MaterialExpression="/Script/Engine.MaterialExpressionMultiply'MaterialExpressionMultiply_0'"
+   NodePosX=250
+   NodePosY=0
+   CustomProperties Pin (PinId=B1000000000000000000000000000001,PinName="A",LinkedTo=(MaterialGraphNode_0 A1000000000000000000000000000001,),)
+   CustomProperties Pin (PinId=B1000000000000000000000000000002,PinName="B",)
+   CustomProperties Pin (PinId=B1000000000000000000000000000003,PinName="Output",Direction="EGPD_Output",)
+End Object

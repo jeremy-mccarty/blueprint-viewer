@@ -1,0 +1,45 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/BP.BP:EventGraph.K2Node_Event_0'"
+   EventReference=(MemberParent=/Script/CoreUObject.Class'/Script/Engine.Actor',MemberName="ReceiveBeginPlay")
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=A0000000000000000000000000000001,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_0 B0000000000000000000000000000001,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP.BP:EventGraph.K2Node_CallFunction_0'"
+   FunctionReference=(MemberParent=/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary',MemberName="PrintString")
+   NodePosX=300
+   NodePosY=0
+   CustomProperties Pin (PinId=B0000000000000000000000000000001,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_Event_0 A0000000000000000000000000000001,),)
+   CustomProperties Pin (PinId=B0000000000000000000000000000002,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_IfThenElse_0 C0000000000000000000000000000001,),)
+   CustomProperties Pin (PinId=B0000000000000000000000000000003,PinName="self",PinType.PinCategory="object",PinType.PinSubCategory="",bHidden=True,)
+   CustomProperties Pin (PinId=B0000000000000000000000000000004,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",DefaultValue="Hello",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_IfThenElse Name="K2Node_IfThenElse_0" ExportPath="/Script/BlueprintGraph.K2Node_IfThenElse'/Game/BP.BP:EventGraph.K2Node_IfThenElse_0'"
+   NodePosX=650
+   NodePosY=0
+   CustomProperties Pin (PinId=C0000000000000000000000000000001,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_0 B0000000000000000000000000000002,),)
+   CustomProperties Pin (PinId=C0000000000000000000000000000002,PinName="Condition",PinType.PinCategory="bool",PinType.PinSubCategory="",DefaultValue="true",LinkedTo=(K2Node_VariableGet_0 D0000000000000000000000000000001,),)
+   CustomProperties Pin (PinId=C0000000000000000000000000000003,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_1 E0000000000000000000000000000001,),)
+   CustomProperties Pin (PinId=C0000000000000000000000000000004,PinName="else",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_CallFunction_2 F0000000000000000000000000000001,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_0" ExportPath="/Script/BlueprintGraph.K2Node_VariableGet'/Game/BP.BP:EventGraph.K2Node_VariableGet_0'"
+   VariableReference=(MemberName="MyFlag",bSelfContext=True)
+   NodePosX=350
+   NodePosY=160
+   CustomProperties Pin (PinId=D0000000000000000000000000000001,PinName="MyFlag",Direction="EGPD_Output",PinType.PinCategory="bool",PinType.PinSubCategory="",LinkedTo=(K2Node_IfThenElse_0 C0000000000000000000000000000002,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_1" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP.BP:EventGraph.K2Node_CallFunction_1'"
+   FunctionReference=(MemberParent=/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary',MemberName="PrintString")
+   NodePosX=1000
+   NodePosY=-100
+   CustomProperties Pin (PinId=E0000000000000000000000000000001,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_IfThenElse_0 C0000000000000000000000000000003,),)
+   CustomProperties Pin (PinId=E0000000000000000000000000000002,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",)
+   CustomProperties Pin (PinId=E0000000000000000000000000000003,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",DefaultValue="Yes",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_2" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP.BP:EventGraph.K2Node_CallFunction_2'"
+   FunctionReference=(MemberParent=/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary',MemberName="PrintString")
+   NodePosX=1000
+   NodePosY=100
+   CustomProperties Pin (PinId=F0000000000000000000000000000001,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",LinkedTo=(K2Node_IfThenElse_0 C0000000000000000000000000000004,),)
+   CustomProperties Pin (PinId=F0000000000000000000000000000002,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",)
+   CustomProperties Pin (PinId=F0000000000000000000000000000003,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",DefaultValue="No",)
+End Object

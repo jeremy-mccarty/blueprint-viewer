@@ -29,3 +29,5 @@ release/
 # Other OS files
 .DS_Store
 Thumbs.db
+# Tests
+.pytest_cache/

@@ -36,14 +36,6 @@ def _extract_pin_blocks(block: str) -> list[str]:
         start_idx = i
     return blocks
 
-def debug_material_node_extraction(block, expr_class, expr_name, name_match):
-    print("--- Material Node Debug ---")
-    print("Block:\n", block)
-    print("Extracted expr_class:", expr_class)
-    print("Extracted expr_name:", expr_name)
-    print("Outer name_match:", name_match.group(1) if name_match else None)
-    print("--------------------------")
-            
 def parse_blueprint_text(text: str) -> BlueprintGraph:
     graph = BlueprintGraph()
     # Split only top-level Begin Object blocks
@@ -106,7 +98,6 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
                 if mat_expr_match:
                     expr_class = mat_expr_match.group(1)
                     expr_name = mat_expr_match.group(2)
-            debug_material_node_extraction(block, expr_class, expr_name, name_match)
             if expr_class and expr_name:
                 class_name = expr_class
                 node_name = expr_name
