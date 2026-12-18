@@ -26,9 +26,14 @@ class Node:
     subtitle: str = ""            # e.g. 'Target is Scene Component'
     comment: str = ""             # node comment bubble text
     height: int = 0               # only set for comment boxes
+    func: str = ""                # MemberName of the Function/Variable/EventReference
+    owner: str = ""               # last component of its MemberParent (e.g. KismetMathLibrary), "_C" stripped
+    op: str = ""                  # OperationName of promotable operators
+    color: tuple = None           # comment boxes: (r, g, b, a) floats 0-1
 
 @dataclass
 class BlueprintGraph:
     """Represents the entire Blueprint graph."""
     nodes: List[Node] = field(default_factory=list)
+    asset: str = ""               # owning Blueprint asset name from the ExportPath
     name: str = "EventGraph"      # graph name from the pasted ExportPath, when present

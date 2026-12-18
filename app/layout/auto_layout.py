@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from app.blueprint.links import resolve_links
 
-COL_GAP, ROW_GAP, PURE_GAP, COMP_GAP, GRID = 80, 40, 24, 120, 8
+COL_GAP, ROW_GAP, PURE_GAP, COMP_GAP, GRID = 80, 40, 34, 120, 8  # PURE_GAP > 2 * node margin: bounding rects never overlap
 COMMENT_PAD, COMMENT_TITLE = 24, 26
 
 

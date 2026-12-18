@@ -121,7 +121,7 @@ class GraphView(QGraphicsView):
         pad = 40  # screen px on every side
         vp = self.viewport().rect()
         sc = min((vp.width() - 2 * pad) / max(rect.width(), 1), (vp.height() - 2 * pad) / max(rect.height(), 1))
-        sc = max(0.05, min(sc, 4.0))
+        sc = max(0.25, min(sc, 1.0))  # readable: never below 25%, never magnified past 100%
         m = max(rect.width(), rect.height(), 2000)
         self.scene().setSceneRect(rect.adjusted(-m, -m, m, m))  # room to centre with padding, no clamping
         self.resetTransform()

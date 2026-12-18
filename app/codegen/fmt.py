@@ -66,9 +66,35 @@ def wrap_line(text, width=WIDTH):
                 lines = [text[:pos + 1]]
                 lines += [cont + a + "," for a in args[:-1]]
                 lines.append(cont + args[-1] + text[end:])
-                return lines
+                return [ln for part in lines for ln in wrap_line(part, width)]
         pos = text.find("(", pos + 1)
-    return [text]
+    return _split_logic(text, pad, width)
+
+
+def _split_logic(text, pad, width):
+    """Break a long `a && b || c` after its top-level logical operators, continuation indent +4."""
+    parts, depth, quote, start, i = [], 0, None, 0, 0
+    while i < len(text):
+        c = text[i]
+        if quote:
+            i += 2 if c == "\\" else 1
+            quote = None if c == quote else quote
+            continue
+        if c in "\"'":
+            quote = c
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif depth == 0 and text[i:i + 4] in (" && ", " || "):
+            parts.append(text[start:i + 3])
+            start = i + 4
+            i += 3
+        i += 1
+    if not parts:
+        return [text]
+    parts.append(text[start:])
+    return [parts[0]] + [pad + "    " + p.strip() for p in parts[1:]]
 
 
 def clang_format_path():
@@ -86,3 +112,20 @@ def clang_format(text):
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout if r.returncode == 0 and r.stdout.strip() else None
+
+
+def format_code(text, dialect=""):
+    """Pure, idempotent tidy: no tabs/trailing blanks, single blank lines, long calls wrapped, one final newline."""
+    out, blank = [], False
+    for raw in text.expandtabs(4).splitlines():
+        line = raw.rstrip()
+        if not line:
+            if out and not blank:
+                out.append("")
+            blank = True
+            continue
+        blank = False
+        out += wrap_line(line)
+    while out and not out[-1]:
+        out.pop()
+    return "\n".join(out) + "\n"

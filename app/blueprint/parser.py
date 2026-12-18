@@ -46,12 +46,28 @@ def _parse_comment(block: str):
     text = re.search(r'NodeComment="((?:[^"\\]|\\.)*)"', block)
     return Node(name=name.group(1), display_name=text.group(1).replace('\\"', '"') if text else "Comment",
                 class_name="Comment", x=num("NodePosX"), y=num("NodePosY"),
-                width=num("NodeWidth") or 400, height=num("NodeHeight") or 200)
+                width=num("NodeWidth") or 400, height=num("NodeHeight") or 200, color=_comment_color(block))
+
+
+def _comment_color(block):
+    m = re.search(r"CommentColor=\(R=([\d.eE+-]+),G=([\d.eE+-]+),B=([\d.eE+-]+),A=([\d.eE+-]+)\)", block)
+    return tuple(float(v) for v in m.groups()) if m else None
+
+
+def _member(block):
+    """-> (MemberName, owner class) of the node's Function/Variable/Event reference."""
+    ref = re.search(r"(?:Function|Variable|Event)Reference=\((.*?)\)(?=\s|$)", block)
+    body = ref.group(1) if ref else ""
+    name = re.search(r'MemberName="([^"]*)"', body)
+    parent = re.search(r'MemberParent="?([^",)]*)', body)
+    owner = re.split(r"[./]", parent.group(1).rstrip("'"))[-1] if parent else ""
+    return (name.group(1) if name else ""), (owner[:-2] if owner.endswith("_C") else owner)
 
 
 def parse_blueprint_text(text: str) -> BlueprintGraph:
     graph = BlueprintGraph()
-    if m := re.search(r"/([\w]+)\.\w+:(\w+)\.", text):
+    if m := re.search(r"/([\w\-]+)\.[\w\-]+:([\w\-]+)\.", text):
+        graph.asset = m.group(1)
         graph.name = f"{m.group(1)}:{m.group(2)}"
     # Split only top-level Begin Object blocks
     node_blocks = []
@@ -206,6 +222,9 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
             y=int(y_match.group(1)) if y_match else 0,
             pins=[]
         )
+        node.func, node.owner = _member(block)
+        if m := re.search(r'OperationName="([^"]+)"', block):
+            node.op = m.group(1)
         cm = re.search(r'NodeComment="((?:[^"\\]|\\.)*)"', block)
         if cm:
             node.comment = cm.group(1).replace('\\"', '"')
@@ -261,6 +280,10 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
                     if part:
                         pin.pending_links.append(part)
 
+            if pin.hidden and pin.pending_links:
+                pin.hidden = False  # a linked pin is always shown
+            elif class_name == "K2Node_Event" and pin.name == "OutputDelegate":
+                pin.hidden = True
             node.pins.append(pin)
 
         graph.nodes.append(node)

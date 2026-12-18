@@ -82,6 +82,7 @@ class Dialect:  # noqa: D101
     latent_fmt: str = "Sleep({a})"
     cast_fmt: str = ""
     cast_pre: str = ""
+    arrow: str = "."
     loops: tuple = ()     # (for_fmt, fori_fmt, while_fmt, switch_fmt, case_fmt); {var}{it}{a}{b}{cond}{e}{label}
 
     # -- exprs
@@ -89,11 +90,36 @@ class Dialect:  # noqa: D101
         k = e[0]
         if k in ("lit", "var"):
             return e[1]
+        if k == "vec":
+            return self.vec_text(e[1], e[2])
+        if k == "ref":
+            return self.expr(e[2], parent)
         if k == "call":
-            return f"{e[1]}({', '.join(self.expr(a) for a in e[2])})"
+            return self.call_text(e[1], e[2], e[3] if len(e) > 3 else None, e[4] if len(e) > 4 else False)
+        if k == "mem":
+            return f"{self.expr(e[1], 9)}{self.arrow if e[3] else '.'}{e[2]}"
+        if k == "un":
+            inner = self.expr(e[2], 9)
+            return self.ops.get(e[1], e[1]) + (f"({inner})" if e[2][0] == "op" else inner)
         p = PREC.get(e[1], 0)
         text = f"{self.expr(e[2], p)} {self.ops.get(e[1], e[1])} {self.expr(e[3], p + 1)}"
         return f"({text})" if p < parent else text
+
+    def vec_text(self, sub, comps):
+        name = short_type(sub)
+        if not self.braces:  # Verse
+            if name == "Vector":
+                num = [c if "." in c else c + ".0" for c in comps]
+                return "vector3{" + ", ".join(f"{a} := {v}" for a, v in zip("XYZ", num)) + "}"
+            return f"{verse_type(('struct', sub)) or 'struct'}({', '.join(comps)})"
+        ty = cpp_type(("struct", sub))
+        if ty == "FVector" and all(re.fullmatch(r"-?0*\.?0*", c) for c in comps):
+            return "FVector::ZeroVector"
+        return f"{ty if ty != 'auto' else 'FStruct'}({', '.join(comps)})"
+
+    def call_text(self, name, args, target=None, ptr=False):
+        pre = f"{self.expr(target, 9)}{self.arrow if ptr else '.'}" if target else ""
+        return f"{pre}{name}({', '.join(self.expr(a) for a in args)})"
 
     def declare(self, rtype, name, value):
         ty = self.type_fn(rtype)
@@ -110,10 +136,14 @@ class Dialect:  # noqa: D101
             if k == "comment":
                 out.append(f"{pad}{self.comment} {s[1]}")
             elif k == "call":
-                c = f"{s[1]}({', '.join(self.expr(a) for a in s[2])})"
+                c = self.call_text(s[1], s[2], s[5] if len(s) > 5 else None, s[6] if len(s) > 6 else False)
                 if s[3]:
                     c = self.declare(s[4] if len(s) > 4 else None, s[3], c)
                 out.append(f"{pad}{c}{self.stmt_end}")
+            elif k == "local":
+                ty = self.type_fn(s[2])
+                out.append(pad + (f"{ty if ty != 'auto' else 'auto'} {s[1]}" + self.stmt_end if self.braces
+                                  else f"var {s[1]}: {ty or 'any'}"))
             elif k == "decl":
                 out.append(pad + self.declare(s[2], s[1], self.expr(s[3])) + self.stmt_end)
             elif k == "latent":
@@ -121,7 +151,7 @@ class Dialect:  # noqa: D101
                            if not self.latent_fmt.startswith("{c}") else
                            pad + self.latent_fmt.format(c=self.comment, a=self.expr(s[1])))
             elif k == "assign":
-                out.append(pad + self.assign_fmt.format(var=s[1], val=self.expr(s[2])) + self.stmt_end)
+                out.append(pad + self.assign_fmt.format(var=s[1] if isinstance(s[1], str) else self.expr(s[1]), val=self.expr(s[2])) + self.stmt_end)
             elif k == "if":
                 out += self.if_block(self.if_fmt.format(cond=self.expr(s[1])), s[2], s[3], pad, ind, srcmap)
             elif k == "cast":
@@ -185,10 +215,10 @@ class Dialect:  # noqa: D101
         ty = self.type_fn(t)
         return f"{ty} {n}" if self.braces else f"{n}: {ty or 'any'}"
 
-    def render(self, funcs, title=""):
-        return self.render_mapped(funcs, title=title)[0]
+    def render(self, funcs, title="", cls="AMyActor"):
+        return self.render_mapped(funcs, title=title, cls=cls)[0]
 
-    def render_mapped(self, funcs, srcmap=None, title=""):
+    def render_mapped(self, funcs, srcmap=None, title="", cls="AMyActor"):
         """-> (text, {line index: [node names]}). funcs: [(name, body) | (name, body, params)]."""
         lines = [f"{self.comment} Blueprint: {title or 'EventGraph'} -- {HEADER}"]
         for f in funcs:
@@ -196,7 +226,7 @@ class Dialect:  # noqa: D101
             lines.append("")
             if self.pre_func:
                 lines += self.pre_func(name)
-            lines.append(tag(self.signature(name, params) + (" {" if self.braces else ""),
+            lines.append(tag(self.signature(name, params).replace("AMyActor", cls) + (" {" if self.braces else ""),
                              {id(name): (srcmap or {}).get("func:" + name, ())} if srcmap else None, name))
             lines += self.block(body, 1, srcmap) or [f"    {self.comment} (empty)"]
             if self.braces:
@@ -222,14 +252,14 @@ VERSE_LOOPS = ("for ({var} : {it}):", "for ({var} := {a}..{b}):", "loop:  # whil
 CPP = Dialect("cpp", "//", True, ";", "void AMyActor::{name}({params})", {}, "{var} = {val}",
               "{type}{res} = {call}", "if ({cond}) {{", "else", None, cpp_type,
               "{c} latent: Delay({a}) -- continues after the delay (use a timer/latent action in C++)",
-              "if (auto* {var} = Cast<{T}>({obj})) {{", "", CPP_LOOPS)
+              "if (auto* {var} = Cast<{T}>({obj})) {{", "", "->", CPP_LOOPS)
 ANGELSCRIPT = Dialect("angelscript", "//", True, ";", "void {name}({params})", {}, "{var} = {val}",
                       "{type}{res} = {call}", "if ({cond}) {{", "else", _as_pre, cpp_type,
-                      "Sleep({a})", "if ({var} != nullptr) {{", "auto {var} = Cast<{T}>({obj});", CPP_LOOPS)
+                      "Sleep({a})", "if ({var} != nullptr) {{", "auto {var} = Cast<{T}>({obj});", ".", CPP_LOOPS)
 VERSE = Dialect("verse", "#", False, "", "{name}<override>({params})<suspends>:void=",
                 {"==": "=", "!=": "<>", "&&": "and", "||": "or"},
                 "set {var} = {val}", "{res} := {call}", "if ({cond}):", "else:", None, verse_type,
-                "Sleep({a})", "if ({var} := Cast<{T}>({obj})):", "", VERSE_LOOPS)
+                "Sleep({a})", "if ({var} := Cast<{T}>({obj})):", "", ".", VERSE_LOOPS)
 
 _ALL = {"cpp": CPP, "angelscript": ANGELSCRIPT, "verse": VERSE}
 LABELS = {"cpp": "C++", "angelscript": "AngelScript", "verse": "Verse"}
