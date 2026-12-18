@@ -44,7 +44,7 @@ def test_cpp_logic_branches_and_flow(logic):
     assert out.index("PrintString") < out.index("else")   # then-body before else-body
     assert out.index("else") < out.index("Score = 5;")    # sequence is in else-body
     assert out.index("then_0") < out.index("then_1")
-    assert "// TODO unsupported: K2Node_DynamicCast" in out
+    assert "Cast<" in out  # DynamicCast now supported (R3)
     assert balanced(out)
 
 

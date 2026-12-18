@@ -7,4 +7,6 @@ Tick<override>()<suspends>: void =
         # then_0
         set Score = 5
         # then_1
-        # TODO unsupported: K2Node_DynamicCast DynamicCast
+        CastResult := Cast<?>()
+        if (CastResult):
+            # (empty)

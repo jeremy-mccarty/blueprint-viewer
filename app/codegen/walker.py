@@ -3,12 +3,19 @@
 IR expr: ("lit", text) | ("var", name) | ("call", name, [expr]) | ("op", op, a, b)
 IR stmt: ("call", name, [expr], result|None) | ("assign", var, expr)
          | ("if", cond, [stmt], [stmt]) | ("seq", [[stmt], ...]) | ("comment", text)
+         | ("for", var, iterable, [stmt]) | ("fori", var, first, last, [stmt]) | ("while", cond, [stmt])
+         | ("switch", expr, [(label, [stmt])])
 """
 import re
 
 from app.blueprint.links import resolve_links
+from app.blueprint.titles import node_title
 from app.codegen import dialects
 
+FOREACH = {"ForEachLoop", "ForEachLoopWithBreak"}
+FORLOOP = {"ForLoop", "ForLoopWithBreak"}
+CALLISH = ("CallFunction", "SpawnActor", "CallArrayFunction", "CallParentFunction", "CallMacro", "MacroInstance",
+           "AddDelegate", "CreateDelegate", "CallDelegate", "AsyncAction", "LatentAbility")
 MAX_CHAIN = 64
 MAX_EXPR = 16
 OPS = {"+", "-", "*", "/", ">", "<", "==", "!=", ">=", "<=", "&&", "||"}
@@ -92,11 +99,22 @@ class _Walker:
                 out.append(("if", self.expr(node, cond) if cond else ("lit", "false"), bodies[0], bodies[1]))
             elif "ExecutionSequence" in cls:
                 out.append(("seq", [self.chain(self.next_node(node, p), path, count) for p in outs]))
+            elif "DynamicCast" in cls:
+                out += self.cast(node, outs, path, count)
+            elif "Switch" in cls:
+                sel = next((p for p in self.data_ins(node) if p.name.lower() == "selection"), None)
+                cases = [(p.name, self.chain(self.next_node(node, p), path, count)) for p in outs]
+                out.append(("switch", self.expr(node, sel) if sel else ("lit", "0"), cases))
+            elif self.base(node) in FOREACH | FORLOOP | {"WhileLoop"}:
+                loop, cont = self.loop(node, outs, path, count)
+                out.append(loop)
+                node = self.next_node(node, cont) if cont else None
+                continue
             else:
                 ins = self.data_ins(node)
                 if "VariableSet" in cls and ins:
                     out.append(("assign", ins[0].name, self.expr(node, ins[0])))
-                elif "CallFunction" in cls:
+                elif any(k in cls for k in CALLISH):
                     result = None
                     for p in self._vis(node, True, False):
                         if self.outgoing.get((node.name, p.pin_id)):
@@ -105,12 +123,56 @@ class _Walker:
                     out.append(("call", node.display_name or node.name,
                                 [self.expr(node, p) for p in ins], result))
                 else:
-                    out.append(("comment", f"TODO unsupported: {cls} {node.display_name}".rstrip()))
+                    short = cls[7:] if cls.startswith("K2Node_") else cls
+                    out.append(("comment", f"TODO: {node_title(node)} ({short}) not supported yet"))
                 cont = next((p for p in outs if p.name == "then"), outs[0] if outs else None)
                 node = self.next_node(node, cont) if cont else None
                 continue
             break
         return out
+
+    @staticmethod
+    def base(node):
+        return re.sub(r"_\d+$", "", node.display_name or "")
+
+    @staticmethod
+    def named(pins, *names):
+        low = [n.lower() for n in names]
+        return next((p for p in pins if p.name.lower() in low), None)
+
+    def cast(self, node, outs, path, count):
+        ok = self.named(outs, "then")
+        failed = self.named(outs, "castfailed")
+        obj = self.named(self.data_ins(node), "object")
+        target = next((p for p in self._vis(node, True, False) if p.name.startswith("As") and len(p.name) > 2), None)
+        cname = target.name[2:].strip() if target else "?"
+        var = self.temp(node, target) if target else "CastResult"
+        return [
+            ("call", f"Cast<{cname}>", [self.expr(node, obj)] if obj else [], var),
+            ("if", ("var", var), self.chain(self.next_node(node, ok), path, count) if ok else [],
+             self.chain(self.next_node(node, failed), path, count) if failed else []),
+        ]
+
+    def loop(self, node, outs, path, count):
+        b = self.base(node)
+        ins, data_out = self.data_ins(node), self._vis(node, True, False)
+        body_pin = self.named(outs, "loopbody")
+        done = self.named(outs, "completed")
+        body = self.chain(self.next_node(node, body_pin), path, count) if body_pin else []
+        if b in FOREACH:
+            arr = self.named(ins, "array")
+            elem = self.named(data_out, "arrayelement")
+            var = self.temp(node, elem) if elem else "Element"
+            it = self.expr(node, arr) if arr else ("lit", "Array")
+            return ("for", var, it, body), done
+        if b in FORLOOP:
+            first, last = self.named(ins, "firstindex"), self.named(ins, "lastindex")
+            idx = self.named(data_out, "index")
+            return ("fori", self.temp(node, idx) if idx else "Index",
+                    self.expr(node, first) if first else ("lit", "0"),
+                    self.expr(node, last) if last else ("lit", "0"), body), done
+        cond = self.named(ins, "condition")
+        return ("while", self.expr(node, cond) if cond else ("lit", "false"), body), done
 
     def entries(self, graph):
         ev = [n for n in graph.nodes if "Event" in n.class_name]

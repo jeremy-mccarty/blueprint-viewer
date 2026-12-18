@@ -25,6 +25,8 @@ BASE = {
     "pin.real": "#31D843", "pin.string": "#FFB000", "pin.name": "#CC66FF", "pin.text": "#E070B0",
     "pin.object": "#00CCFF", "pin.struct": "#FFD700", "pin.vector": "#FFC107", "pin.byte": "#006B5C",
     "pin.default": "#00CCFF", "wire.width": 2, "wire.exec_width": 3,
+    "pin.class": "#5800BF", "pin.int64": "#A8E85C", "pin.rotator": "#9DB1FB", "pin.transform": "#FF7000",
+    "pin.interface": "#EEFFC7", "pin.delegate": "#FF3838", "pin.material": "#FFFFFF", "pin.wildcard": "#808080",
     # optional visuals (0 = off)
     "header.gradient": 0, "shadow.dx": 0, "shadow.dy": 0, "shadow.blur": 0, "select.glow": 0,
     "hover.color": "#ffffff", "pin.shape": "circle", "pin.hollow": 1, "wire.glow": 0, "wire.glow_width": 6,

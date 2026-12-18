@@ -8,6 +8,9 @@ void Tick() {
         // then_0
         Score = 5;
         // then_1
-        // TODO unsupported: K2Node_DynamicCast DynamicCast
+        auto CastResult = Cast<?>();
+        if (CastResult) {
+            // (empty)
+        }
     }
 }
