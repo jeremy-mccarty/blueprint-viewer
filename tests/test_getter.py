@@ -114,7 +114,7 @@ def test_delete_pill_and_undo(win):
     it = item(win, "K2Node_VariableGet_0")
     it.setSelected(True)
     win.delete_selected()
-    assert len([x for x in win.scene.items() if isinstance(x, WireItem)]) == 3
+    assert len([x for x in win.scene.items() if isinstance(x, WireItem)]) == 2
     win.undo_stack.undo()
     assert len([x for x in win.scene.items() if isinstance(x, WireItem)]) == 3
 
