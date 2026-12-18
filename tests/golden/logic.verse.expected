@@ -7,5 +7,6 @@ Tick<override>()<suspends>:void=
         # Then 0
         set Score = 5
         # Then 1
-        if (CastResult := Cast<?>()):
+        # TODO: Cast target type unknown (assuming UObject)
+        if (CastResult := Cast<UObject>()):
             # (empty)

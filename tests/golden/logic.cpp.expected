@@ -7,7 +7,8 @@ void AMyActor::Tick() {
         // Then 0
         Score = 5;
         // Then 1
-        if (auto* CastResult = Cast<?>()) {
+        // TODO: Cast target type unknown (assuming UObject)
+        if (auto* CastResult = Cast<UObject>(nullptr)) {
             // (empty)
         }
     }

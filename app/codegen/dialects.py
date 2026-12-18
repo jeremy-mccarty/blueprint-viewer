@@ -208,7 +208,7 @@ class Dialect:  # noqa: D101
 
     def cast_block(self, s, pad, ind, srcmap):
         _, var, target, obj, ok, failed = s
-        kw = dict(var=var, T=target, obj=self.expr(obj) if obj else "")
+        kw = dict(var=var, T=target, obj=self.expr(obj) if obj else ("nullptr" if self.braces else ""))  # unlinked object pin = null
         pre = [pad + self.cast_pre.format(**kw)] if self.cast_pre else []
         return pre + self.if_block(self.cast_fmt.format(**kw), ok, failed, pad, ind, srcmap)
 

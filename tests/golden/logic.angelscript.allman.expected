@@ -12,7 +12,8 @@ void Tick()
         // Then 0
         Score = 5;
         // Then 1
-        auto CastResult = Cast<?>();
+        // TODO: Cast target type unknown (assuming UObject)
+        auto CastResult = Cast<UObject>(nullptr);
         if (CastResult != nullptr)
         {
             // (empty)

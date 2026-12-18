@@ -395,13 +395,27 @@ class _Walker:
         ok = self.named(outs, "then")
         failed = self.named(outs, "castfailed")
         obj = self.named(self.data_ins(node), "object")
-        target = next((p for p in self._vis(node, True, False) if p.name.startswith("As") and len(p.name) > 2), None)
-        cname = sanitize(target.name[2:].strip()) if target else "?"
-        var = self.temp(node, target) if target else "CastResult"
+        is_as = lambda p: p.name.startswith("As") and len(p.name) > 2 and p.direction != "EGPD_Input"  # noqa: E731
+        # target type: visible "As<Class>" pin, else a hidden one, else the output object pin's own subtype
+        target = next((p for p in self._vis(node, True, False) if is_as(p)), None) \
+            or next((p for p in node.pins if is_as(p)), None)
+        typed = next((p for p in self._vis(node, True, False) if p.category in ("object", "interface") and p.subtype),
+                     None)
+        if target:
+            cname = sanitize(target.name[2:].strip())
+        elif typed:
+            cname = sanitize(typed.subtype)
+        else:
+            cname = ""
+        var = self.temp(node, target or typed) if (target or typed) else "CastResult"
         arg = self.expr(node, obj) if obj else None
-        return [("cast", var, cname, arg,
-                 self.chain(self.next_node(node, ok), path, count) if ok else [],
-                 self.chain(self.next_node(node, failed), path, count) if failed else [])]
+        note = []
+        if not cname:        # never emit an invalid `Cast<?>`: fall back to UObject and say so
+            cname = "UObject"
+            note = [("comment", "TODO: Cast target type unknown (assuming UObject)")]
+        return note + [("cast", var, cname, arg,
+                        self.chain(self.next_node(node, ok), path, count) if ok else [],
+                        self.chain(self.next_node(node, failed), path, count) if failed else [])]
 
     def loop(self, node, outs, path, count):
         b = self.base(node)
