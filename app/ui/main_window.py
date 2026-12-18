@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtCore import QPointF
-from PySide6.QtGui import QPainter, QPixmap, QPen, QAction, QIcon, QActionGroup, QGuiApplication
+from PySide6.QtGui import QKeySequence, QUndoStack, QPainter, QPixmap, QPen, QAction, QIcon, QActionGroup, QGuiApplication
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayout, QLabel, QTabWidget, QToolButton, QMainWindow, QLineEdit,
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
@@ -11,6 +11,8 @@ from app import theme
 from app.blueprint.titles import node_title
 from app.blueprint.parser import parse_blueprint_text
 from app.ui.code_panel import CodePanel
+from app.services.dropload import read_mime
+from app.ui.commands import DeleteCommand, MoveCommand
 from app.ui.panels import CompilerPanel, DetailsPanel
 from app.services import recent
 from app.services.export import export_svg
@@ -97,6 +99,10 @@ class MainWindow(QMainWindow):
         self.status_label = QLabel()
         self.statusBar().addPermanentWidget(self.status_label)
         self.graph = None
+        self.undo_stack = QUndoStack(self)
+        self.scene.items_moved.connect(lambda moves: self.undo_stack.push(MoveCommand(moves)))
+        self.view.mime_dropped.connect(self.load_dropped)
+        self.setAcceptDrops(True)
 
         self.settings = QSettings("blueprint-viewer", "app")
         saved = self.settings.value("theme", "")
@@ -117,6 +123,24 @@ class MainWindow(QMainWindow):
         quit_ = QAction("Quit", self)
         quit_.triggered.connect(self.close)
         menu.addAction(quit_)
+
+        edit = self.menuBar().addMenu("&Edit")
+        undo = self.undo_stack.createUndoAction(self, "Undo")
+        undo.setShortcut(QKeySequence.Undo)
+        redo = self.undo_stack.createRedoAction(self, "Redo")
+        redo.setShortcuts(["Ctrl+Shift+Z", "Ctrl+Y"])
+        self.delete_action = QAction("Delete selected", self)
+        self.delete_action.setShortcut("Delete")
+        self.delete_action.triggered.connect(self.delete_selected)
+        select_all = QAction("Select all nodes", self)
+        select_all.setShortcut("Ctrl+A")
+        select_all.triggered.connect(self.select_all_nodes)
+        paste = QAction("Paste && render", self)
+        paste.setShortcut("Ctrl+V")
+        paste.triggered.connect(self.paste_and_render)
+        for a in (undo, redo, None, self.delete_action, select_all, None, paste):
+            edit.addSeparator() if a is None else edit.addAction(a)
+        self.statusBar().showMessage("Pan: middle/right-drag or Space+drag. Select: drag on empty canvas (Shift/Ctrl adds). Delete removes.", 15000)
 
         view_menu = self.menuBar().addMenu("&View")
         fit = QAction("Fit to view", self)
@@ -176,9 +200,43 @@ class MainWindow(QMainWindow):
         self.scene.update()
         self.view.viewport().update()
 
+    def after_edit(self):
+        """Model changed by undo/redo/delete: refresh code panel, counts."""
+        if self.graph:
+            self.code_panel.set_graph(self.graph)
+        self.update_status()
+
+    def delete_selected(self):
+        items = [i for i in self.scene.selectedItems() if hasattr(i, "node")]
+        if items:
+            self.undo_stack.push(DeleteCommand(self, items))
+
+    def select_all_nodes(self):
+        for i in self.node_items():
+            i.setSelected(True)
+
+    def load_dropped(self, mime):
+        text, err = read_mime(mime)
+        if err:
+            self.compiler.list.clear()
+            self.compiler.add("Error: " + err, "#E05050")
+            self.compiler.show()
+            self.compiler.raise_()
+            return
+        self.text.setPlainText(text)
+        self.render()
+
+    def dragEnterEvent(self, event):
+        if event.mimeData().hasUrls() or event.mimeData().hasText():
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        event.acceptProposedAction()
+        self.load_dropped(event.mimeData())
+
     def on_selection(self):
         sel = [i for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
-        self.details.show_node(sel[0].node if len(sel) == 1 else None)
+        self.details.show_node(sel[0].node if len(sel) == 1 else None, count=len(sel))
         self.update_status()
 
     def update_status(self):
@@ -195,6 +253,7 @@ class MainWindow(QMainWindow):
         graph = parse_blueprint_text(text)
         self.compiler.show_results(graph, text, len(re.findall(r"(?m)^Begin Object", text)))
         self.scene.load_graph(graph)
+        self.undo_stack.clear()
         self.graph = graph
         self.code_panel.set_graph(graph)
         if graph.nodes:

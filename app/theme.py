@@ -168,4 +168,5 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 QToolTip {{ background: {g('panel.bg')}; color: {g('panel.fg')}; border: 1px solid {g('panel.border')}; }}
 QLabel[crumb="true"] {{ font-size: {int(g('font.size')) + 3}pt; }}
 QGraphicsView {{ border: none; }}
+QRubberBand {{ border: 1px solid {g('tab.accent')}; background: transparent; }}
 """

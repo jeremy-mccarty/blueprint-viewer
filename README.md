@@ -30,7 +30,9 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 2. Click **Render**.
 3. Zoom with the mouse wheel and pan by dragging. Press `F` to fit.
 4. Click **Clear** to reset the text and canvas.
-5. Shortcuts: `Ctrl+Return` render, `Ctrl+F` search, `F` fit, `Ctrl+E` export PNG.
+5. Shortcuts: `Ctrl+Return` render, `Ctrl+V` paste and render, `Ctrl+F` search, `F` fit, `Ctrl+E` export PNG, `Ctrl+A` select all, `Delete` remove selected, `Ctrl+Z` / `Ctrl+Shift+Z` (or `Ctrl+Y`) undo/redo node moves and deletes.
+6. Drag on empty canvas to rubber-band select (`Shift`/`Ctrl` adds). Pan with middle-drag, right-drag, or `Space` + drag.
+7. Drop a text file (or dragged text) onto the window to load and render it.
 
 ## Run from source
 

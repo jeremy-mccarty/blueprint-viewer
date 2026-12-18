@@ -27,8 +27,11 @@ class DetailsPanel(QDockWidget):
         lay.addWidget(self.table)
         self.setWidget(box)
 
-    def show_node(self, node, graph=None):
+    def show_node(self, node, graph=None, count=None):
         self.table.setRowCount(0)
+        if count and count > 1:
+            self.summary.setText(f"{count} nodes selected")
+            return
         if node is None:
             self.summary.setText("Select a node to see its details.")
             return

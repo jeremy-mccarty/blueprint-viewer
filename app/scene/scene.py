@@ -1,4 +1,4 @@
-from PySide6.QtCore import QRectF, QLineF
+from PySide6.QtCore import QRectF, QLineF, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen
 
 from app import theme
@@ -14,10 +14,30 @@ MAX_PIXELS = 16_000_000
 
 
 class GraphScene(QGraphicsScene):
+    items_moved = Signal(list)  # [(item, old_pos, new_pos)] once per drag
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.graph = None
+        self._press = {}
         theme.bus.changed.connect(self._on_theme)
+
+    def movable_selected(self):
+        return [i for i in self.selectedItems() if i.flags() & i.GraphicsItemFlag.ItemIsMovable]
+
+    def mousePressEvent(self, event):
+        super().mousePressEvent(event)
+        self._press = {i: i.pos() for i in self.movable_selected()}
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        moves = [(i, old, i.pos()) for i, old in self._press.items() if i.scene() is self and i.pos() != old]
+        self._press = {}
+        if moves:
+            self.items_moved.emit(moves)
+
+    def has_graph(self) -> bool:
+        return bool(self.graph and self.graph.nodes)
 
     def _on_theme(self, _t):
         for item in self.items():

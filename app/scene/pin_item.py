@@ -39,7 +39,7 @@ class PinItem(QGraphicsItem):
             painter.setBrush(gc)
             painter.drawEllipse(QPointF(0, 0), r + 1.5, r + 1.5)
         painter.setPen(col)
-        filled = bool(self.wires) or not int(t.get("pin.hollow"))
+        filled = any(w.scene() for w in self.wires) or not int(t.get("pin.hollow"))
         painter.setBrush(col if filled else Qt.NoBrush)
         if self.pin.category == "exec":
             painter.drawPolygon(QPolygonF([QPointF(-r, -r), QPointF(r, 0), QPointF(-r, r)]))
