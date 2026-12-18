@@ -1,5 +1,7 @@
-from PySide6.QtCore import QRectF
-from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtCore import QRectF, QLineF
+from PySide6.QtGui import QColor, QImage, QPainter, QPen
+
+from app import theme
 from PySide6.QtWidgets import QGraphicsScene
 
 from app.blueprint.links import resolve_links
@@ -10,8 +12,26 @@ from app.scene.wire_item import WireItem
 class GraphScene(QGraphicsScene):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setBackgroundBrush(QColor("#222"))
         self.graph = None
+        theme.bus.changed.connect(lambda _t: self.update())
+
+    def drawBackground(self, painter, rect):
+        t = theme.current()
+        painter.fillRect(rect, t.color("canvas.bg"))
+        minor, major = int(t.get("grid.step_minor")), int(t.get("grid.step_major"))
+        left, top = int(rect.left()) - int(rect.left()) % minor, int(rect.top()) - int(rect.top()) % minor
+        for step, key in ((minor, "grid.minor"), (major, "grid.major")):
+            lines = []
+            x = left - left % step
+            while x < rect.right():
+                lines.append(QLineF(x, rect.top(), x, rect.bottom()))
+                x += step
+            y = top - top % step
+            while y < rect.bottom():
+                lines.append(QLineF(rect.left(), y, rect.right(), y))
+                y += step
+            painter.setPen(QPen(t.color(key), 0))
+            painter.drawLines(lines)
 
     def load_graph(self, graph):
         self.clear()
@@ -32,7 +52,7 @@ class GraphScene(QGraphicsScene):
         if src.isEmpty():
             src = QRectF(0, 0, 200, 100)
         img = QImage(int(src.width() * scale), int(src.height() * scale), QImage.Format_ARGB32)
-        img.fill(QColor("#222"))
+        img.fill(theme.current().color("canvas.bg"))
         p = QPainter(img)
         p.setRenderHint(QPainter.Antialiasing)
         self.render(p, QRectF(img.rect()), src)

@@ -1,7 +1,9 @@
 """Pure-ish node layout: sizes and pin slots."""
 from PySide6.QtGui import QFont, QFontMetricsF, QGuiApplication
 
-HEADER_H = 24
+from app import theme
+
+HEADER_H = 24  # defaults; live values come from theme tokens via metrics()
 ROW_H = 18
 PAD = 6
 MIN_W = 120
@@ -55,11 +57,26 @@ def pin_label(pin) -> str:
     return pin.name if pin.category != "exec" or pin.name not in ("execute", "then") else ""
 
 
-def node_size(node, font: QFont | None = None, header_h=HEADER_H, row_h=ROW_H):
+def metrics():
+    t = theme.current()
+    return int(t.get("node.header_h")), int(t.get("node.row_h"))
+
+
+def node_font() -> QFont:
+    t = theme.current()
+    return QFont(t.get("node.font"), int(t.get("node.font_size")))
+
+
+def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     """-> (width, height) in scene units."""
+    mh, mr = metrics()
+    header_h = mh if header_h is None else header_h
+    row_h = mr if row_h is None else row_h
+    font = font or node_font()
     ins, outs = inputs(node), outputs(node)
     rows = max(len(ins), len(outs))
-    lw = max([text_width(pin_label(p), font) for p in ins] + [0])
+    lw = max([text_width(pin_label(p), font) + (text_width(p.default_value, font) + 6 if p.default_value and p.category != "exec" else 0)
+              for p in ins] + [0])
     rw = max([text_width(pin_label(p), font) for p in outs] + [0])
     title = text_width(node.display_name or node.name, font) + 2 * PAD
     w = max(MIN_W, title, lw + rw + 4 * PAD + 2 * PIN_R + 12)

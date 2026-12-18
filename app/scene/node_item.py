@@ -2,11 +2,9 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPen
 from PySide6.QtWidgets import QGraphicsObject
 
+from app import theme
 from app.scene import layout
 from app.scene.pin_item import PinItem
-
-HEADERS = {"event": "#3C1E1E", "function": "#1E3C5C", "variable": "#1E3C1E", "macro": "#3C1E3C",
-           "default": "#2A2A2A"}
 
 
 class NodeItem(QGraphicsObject):
@@ -28,26 +26,42 @@ class NodeItem(QGraphicsObject):
         return QRectF(-2, -2, w + 4, h + 4)
 
     def paint(self, painter, option, widget=None):
+        t = theme.current()
         w, h = self.size
+        hh, rh = layout.metrics()
+        radius = float(t.get("node.radius"))
         painter.setRenderHint(painter.RenderHint.Antialiasing)
-        painter.setPen(QPen(QColor("#fff" if self.isSelected() else "#aaa"), 1.5))
-        painter.setBrush(QColor("#444"))
-        painter.drawRoundedRect(QRectF(0, 0, w, h), 6, 6)
+        border = t.color("node.border_selected" if self.isSelected() else "node.border")
+        painter.setPen(QPen(border, 2.0 if self.isSelected() else 1.0))
+        painter.setBrush(t.color("node.body"))
+        painter.drawRoundedRect(QRectF(0, 0, w, h), radius, radius)
         painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor(HEADERS.get(self.kind, HEADERS["default"])))
-        painter.drawRoundedRect(QRectF(1, 1, w - 2, layout.HEADER_H), 5, 5)
-        painter.setPen(QColor("white"))
-        painter.drawText(QRectF(layout.PAD, 0, w - 2 * layout.PAD, layout.HEADER_H),
+        painter.setBrush(t.header_for(self.kind))
+        painter.drawRoundedRect(QRectF(1, 1, w - 2, hh), radius - 1, radius - 1)
+        font = layout.node_font()
+        painter.setFont(font)
+        painter.setPen(t.color("node.text"))
+        bold = QFont(font)
+        bold.setBold(True)
+        painter.setFont(bold)
+        painter.drawText(QRectF(layout.PAD, 0, w - 2 * layout.PAD, hh),
                          Qt.AlignVCenter | Qt.AlignLeft, self.node.display_name or self.node.name)
+        painter.setFont(font)
         for pi in self.pin_items.values():
-            text = layout.pin_label(pi.pin)
-            y = pi.pos().y() - layout.ROW_H / 2
+            pin = pi.pin
+            text = layout.pin_label(pin)
+            y = pi.pos().y() - rh / 2
             if pi.side == "left":
-                rect = QRectF(layout.PIN_R + 6, y, w, layout.ROW_H)
-                painter.drawText(rect, Qt.AlignVCenter | Qt.AlignLeft, text)
+                painter.setPen(t.color("node.text"))
+                painter.drawText(QRectF(layout.PIN_R + 6, y, w, rh), Qt.AlignVCenter | Qt.AlignLeft, text)
+                if not pi.wires and pin.category != "exec" and pin.default_value:
+                    x = layout.PIN_R + 10 + layout.text_width(text, font)
+                    painter.setPen(t.color("node.text_dim"))
+                    painter.drawText(QRectF(x, y, w - x, rh), Qt.AlignVCenter | Qt.AlignLeft,
+                                     pin.default_value)
             else:
-                rect = QRectF(0, y, w - layout.PIN_R - 6, layout.ROW_H)
-                painter.drawText(rect, Qt.AlignVCenter | Qt.AlignRight, text)
+                painter.setPen(t.color("node.text"))
+                painter.drawText(QRectF(0, y, w - layout.PIN_R - 6, rh), Qt.AlignVCenter | Qt.AlignRight, text)
 
     def itemChange(self, change, value):
         if change == QGraphicsObject.ItemPositionHasChanged:

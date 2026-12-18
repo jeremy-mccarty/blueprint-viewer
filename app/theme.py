@@ -1,0 +1,108 @@
+"""Theme tokens: flat dotted keys, JSON files in app/themes, runtime switch via bus."""
+import json
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Signal
+from PySide6.QtGui import QColor
+
+BASE = {
+    "window.bg": "#1e1e1e", "panel.bg": "#252526", "panel.fg": "#dddddd", "panel.border": "#3a3a3a",
+    "accent": "#3a7bd5", "accent.fg": "#ffffff", "text.dim": "#888888",
+    "input.bg": "#1b1b1b", "input.fg": "#dddddd",
+    "font.ui": "Sans Serif", "font.mono": "Monospace", "font.size": 10,
+    "canvas.bg": "#222222", "grid.minor": "#282828", "grid.major": "#303030",
+    "grid.step_minor": 16, "grid.step_major": 128,
+    "node.body": "#444444", "node.border": "#aaaaaa", "node.border_selected": "#ffffff",
+    "node.text": "#ffffff", "node.text_dim": "#999999", "node.radius": 6,
+    "node.header_h": 24, "node.row_h": 18, "node.font": "Sans Serif", "node.font_size": 9,
+    "node.shadow": "#80000000",
+    "header.event": "#3C1E1E", "header.function": "#1E3C5C", "header.pure": "#1E4A2E",
+    "header.variable": "#1E3C1E", "header.macro": "#3C1E3C", "header.flow": "#4A4A4A",
+    "header.material": "#2E4A3C", "header.default": "#2A2A2A",
+    "pin.exec": "#FFFFFF", "pin.bool": "#E81828", "pin.int": "#0099FF", "pin.float": "#31D843",
+    "pin.real": "#31D843", "pin.string": "#FFB000", "pin.name": "#CC66FF", "pin.text": "#E070B0",
+    "pin.object": "#00CCFF", "pin.struct": "#FFD700", "pin.vector": "#FFC107", "pin.byte": "#006B5C",
+    "pin.default": "#00CCFF", "wire.width": 2, "wire.exec_width": 3,
+}
+
+THEMES_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).parent.parent)) / "app" / "themes"
+if not THEMES_DIR.exists():
+    THEMES_DIR = Path(__file__).parent / "themes"
+
+
+@dataclass(frozen=True)
+class Theme:
+    name: str
+    tokens: dict
+
+    def get(self, key):
+        return self.tokens[key]
+
+    def color(self, key) -> QColor:
+        return QColor(self.tokens[key])
+
+    def header_for(self, kind) -> QColor:
+        return QColor(self.tokens.get("header." + kind, self.tokens["header.default"]))
+
+    def pin_color(self, category) -> QColor:
+        return QColor(self.tokens.get("pin." + category, self.tokens["pin.default"]))
+
+
+class ThemeBus(QObject):
+    changed = Signal(object)
+
+
+bus = ThemeBus()
+_themes: dict = {}
+_current: Theme | None = None
+
+
+def load_themes(directory=None) -> dict:
+    out = {}
+    for f in sorted(Path(directory or THEMES_DIR).glob("*.json")):
+        data = json.loads(f.read_text())
+        out[f.stem] = Theme(data.get("name", f.stem), {**BASE, **data.get("tokens", {})})
+    return out
+
+
+def themes() -> dict:
+    global _themes
+    if not _themes:
+        _themes = load_themes() or {"base": Theme("Base", dict(BASE))}
+    return _themes
+
+
+def current() -> Theme:
+    global _current
+    if _current is None:
+        t = themes()
+        _current = t.get("unreal_classic") or next(iter(t.values()))
+    return _current
+
+
+def set_theme(name):
+    global _current
+    _current = themes()[name]
+    bus.changed.emit(_current)
+
+
+def current_id() -> str:
+    return next(k for k, v in themes().items() if v is current())
+
+
+def build_qss(t: Theme) -> str:
+    g = t.get
+    return f"""
+QMainWindow, QDialog {{ background: {g('window.bg')}; }}
+QWidget {{ color: {g('panel.fg')}; font-family: "{g('font.ui')}"; font-size: {g('font.size')}pt; }}
+QDockWidget, QMenuBar, QMenu, QToolBar, QStatusBar {{ background: {g('panel.bg')}; color: {g('panel.fg')}; }}
+QDockWidget::title {{ background: {g('panel.bg')}; padding: 4px; border-bottom: 1px solid {g('panel.border')}; }}
+QMenu::item:selected, QMenuBar::item:selected {{ background: {g('accent')}; color: {g('accent.fg')}; }}
+QPlainTextEdit, QLineEdit, QComboBox {{ background: {g('input.bg')}; color: {g('input.fg')};
+  border: 1px solid {g('panel.border')}; font-family: "{g('font.mono')}"; selection-background-color: {g('accent')}; }}
+QPushButton {{ background: {g('panel.bg')}; border: 1px solid {g('panel.border')}; padding: 4px 10px; }}
+QPushButton:hover {{ background: {g('accent')}; color: {g('accent.fg')}; }}
+QGraphicsView {{ border: none; }}
+"""

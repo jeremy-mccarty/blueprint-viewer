@@ -1,10 +1,8 @@
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QPainterPath, QPen, QColor
+from PySide6.QtGui import QPainterPath, QPen
+
+from app import theme
 from PySide6.QtWidgets import QGraphicsPathItem
-
-WIRE_COLORS = {"exec": "#FFFFFF", "bool": "#E81828", "int": "#0099FF", "float": "#31D843",
-               "real": "#31D843", "string": "#FFB000", "object": "#00CCFF", "struct": "#FFD700"}
-
 
 class WireItem(QGraphicsPathItem):
     def __init__(self, src_pin_item, dst_pin_item):
@@ -23,6 +21,7 @@ class WireItem(QGraphicsPathItem):
         path.cubicTo(p1.x() + dx, p1.y(), p2.x() - dx, p2.y(), p2.x(), p2.y())
         self.setPath(path)
         cat = self.src.pin.category
-        pen = QPen(QColor(WIRE_COLORS.get(cat, "#00CCFF")), 3 if cat == "exec" else 2)
+        t = theme.current()
+        pen = QPen(t.pin_color(cat), float(t.get("wire.exec_width" if cat == "exec" else "wire.width")))
         pen.setCapStyle(Qt.RoundCap)
         self.setPen(pen)

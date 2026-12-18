@@ -1,9 +1,9 @@
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QPolygonF
+from PySide6.QtGui import QPolygonF
 from PySide6.QtWidgets import QGraphicsItem
 
 from app.scene import layout
-from app.scene.wire_item import WIRE_COLORS
+from app import theme
 
 
 class PinItem(QGraphicsItem):
@@ -14,7 +14,8 @@ class PinItem(QGraphicsItem):
         r = layout.PIN_R
         w = node_item.size[0]
         cx = 0 if side == "left" else w
-        cy = layout.HEADER_H + layout.PAD + row * layout.ROW_H + layout.ROW_H / 2
+        hh, rh = layout.metrics()
+        cy = hh + layout.PAD + row * rh + rh / 2
         self.setPos(cx, cy)
         self._rect = QRectF(-r - 2, -r - 2, 2 * r + 4, 2 * r + 4)
 
@@ -26,7 +27,7 @@ class PinItem(QGraphicsItem):
 
     def paint(self, painter, option, widget=None):
         r = layout.PIN_R
-        col = QColor(WIRE_COLORS.get(self.pin.category, "#00CCFF"))
+        col = theme.current().pin_color(self.pin.category)
         painter.setPen(col)
         painter.setBrush(col if self.wires else Qt.NoBrush)
         if self.pin.category == "exec":
