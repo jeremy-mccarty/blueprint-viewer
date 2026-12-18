@@ -9,3 +9,8 @@
 - T6 done: editor/drafting/terminal JSON from design.md. Orthogonal wires, pin shapes, shadows, gradient headers, comment boxes not implemented (colors/sizes only).
 - T7 done. T8 done (build.py + CI test job + README; PyInstaller not run). T9 done. T10 done (minimap always shown when scene non-empty).
 - Parser fixes beyond plan: escaped quotes in DefaultValue; nested `Begin Object` lines were dropped from node blocks (root cause of material inner class/name bug); trailing `'` in fallback name.
+
+## Tester notes (round 2)
+- DONE: tests/conftest.py autouse fixture redirects QSettings (IniFormat default, tmp dir, HOME/XDG_CONFIG_HOME) -> implementor R4 can rely on it; tests never touch real settings.
+- Perf (not a failure): 300-node parse+render = 0.07s, but `export_png` at scale=2 on that graph = ~3.8s (72 Mpx image). Consider capping pixel count (e.g. clamp scale so w*h <= ~25 Mpx).
+- Golden files: tests/golden/logic.{cpp,angelscript,verse}.expected. If R3 intentionally changes codegen output, regenerate these (don't loosen the test).

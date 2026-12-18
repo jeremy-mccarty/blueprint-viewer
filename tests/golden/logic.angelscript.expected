@@ -1,0 +1,13 @@
+// pseudocode, rule-based, may need edits
+
+UFUNCTION(BlueprintOverride)
+void Tick() {
+    if ((3.0 > 1.5)) {
+        PrintString("yes");
+    } else {
+        // then_0
+        Score = 5;
+        // then_1
+        // TODO unsupported: K2Node_DynamicCast DynamicCast
+    }
+}
