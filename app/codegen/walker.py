@@ -26,6 +26,7 @@ class _Walker:
     def __init__(self, graph):
         self.incoming = {}
         self.outgoing = {}
+        self.touched, self.srcmap = [], {}  # srcmap: id(stmt) -> [node names] for code<->graph highlighting
         for e in resolve_links(graph):
             self.incoming[(e.dst_node.name, e.dst_pin.pin_id)] = e
             self.outgoing.setdefault((e.src_node.name, e.src_pin.pin_id), []).append(e)
@@ -56,6 +57,7 @@ class _Walker:
         if e is None or depth > MAX_EXPR:
             return self.literal(pin)
         src, spin = e.src_node, e.src_pin
+        self.touched.append(src.name)
         cls = src.class_name
         if "VariableGet" in cls:
             return ("var", spin.name)
@@ -82,8 +84,18 @@ class _Walker:
 
     # -- statements
     def chain(self, node, path=(), count=0):
-        out = []
+        saved = self.touched  # nested chains must not clobber the caller's list
+        out, pending = [], None
+
+        def flush():
+            if pending:
+                n0, name, mine = pending
+                for st in out[n0:]:
+                    self.srcmap[id(st)] = [name] + mine
+
         while node is not None:
+            flush()
+            pending = (len(out), node.name, self.touched_new())
             if node.name in path or count >= MAX_CHAIN:
                 out.append(("comment", f"loop back to {node.display_name or node.name}"))
                 break
@@ -129,7 +141,13 @@ class _Walker:
                 node = self.next_node(node, cont) if cont else None
                 continue
             break
+        flush()
+        self.touched = saved
         return out
+
+    def touched_new(self):
+        self.touched = []
+        return self.touched
 
     @staticmethod
     def base(node):
@@ -182,18 +200,32 @@ class _Walker:
         return sorted(ev, key=lambda n: (n.y, n.x))
 
 
-def build_ir(graph):
+def build(graph):
+    """-> (funcs, srcmap). srcmap: id(stmt) -> node names, plus 'func:<name>' -> [event node]."""
     w = _Walker(graph)
     funcs = []
     for n in w.entries(graph):
         outs = w.exec_outs(n)
         first = next((p for p in outs if p.name == "then"), outs[0] if outs else None)
         body = w.chain(w.next_node(n, first)) if first else []
-        funcs.append((n.display_name or n.name, body))
-    return funcs
+        name = n.display_name or n.name
+        w.srcmap["func:" + name] = [n.name]
+        funcs.append((name, body))
+    return funcs, w.srcmap
+
+
+def build_ir(graph):
+    return build(graph)[0]
+
+
+def generate_with_map(graph, dialect: str = "cpp"):
+    """-> (text, line_map) where line_map is {0-based line: [node names]}."""
+    funcs, srcmap = build(graph)
+    if not funcs:
+        return (NO_ENTRY if graph.nodes else "// empty graph: paste Blueprint text and Render"), {}
+    text, line_map = dialects.get(dialect).render_mapped(funcs, srcmap)
+    return text, line_map
 
 
 def generate(graph, dialect: str = "cpp") -> str:
-    funcs = build_ir(graph)
-    return dialects.get(dialect).render(funcs) if funcs else NO_ENTRY if graph.nodes else \
-        "// empty graph: paste Blueprint text and Render"
+    return generate_with_map(graph, dialect)[0]

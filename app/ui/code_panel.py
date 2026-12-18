@@ -1,15 +1,21 @@
-from PySide6.QtCore import QTimer
-from PySide6.QtGui import QFontDatabase, QGuiApplication
-from PySide6.QtWidgets import (QComboBox, QDockWidget, QHBoxLayout, QPlainTextEdit, QPushButton,
+from PySide6.QtCore import QTimer, Signal
+from PySide6.QtGui import QColor, QFontDatabase, QGuiApplication, QTextCursor, QTextFormat
+from PySide6.QtWidgets import (QComboBox, QTextEdit, QDockWidget, QHBoxLayout, QPlainTextEdit, QPushButton,
                                QVBoxLayout, QWidget)
 
-from app.codegen import dialects, generate
+from app import theme
+from app.codegen import dialects
+from app.codegen.walker import generate_with_map
 
 
 class CodePanel(QDockWidget):
+    node_requested = Signal(str)  # user clicked a code line that came from this node
+
     def __init__(self, parent=None):
         super().__init__("Code", parent)
         self.graph = None
+        self.line_map = {}
+        self._busy = False
         box = QWidget()
         lay = QVBoxLayout(box)
         row = QHBoxLayout()
@@ -28,6 +34,7 @@ class CodePanel(QDockWidget):
         self.setWidget(box)
         self.combo.currentIndexChanged.connect(self.refresh)
         self.copy_btn.clicked.connect(self.copy)
+        self.edit.cursorPositionChanged.connect(self._cursor_moved)
 
     def set_graph(self, graph):
         self.graph = graph
@@ -38,10 +45,41 @@ class CodePanel(QDockWidget):
             self.edit.setPlainText("")
             return
         try:
-            text = generate(self.graph, self.combo.currentData())
+            text, self.line_map = generate_with_map(self.graph, self.combo.currentData())
         except Exception as exc:  # heuristic codegen must never crash the UI
-            text = f"// codegen failed: {exc}"
+            text, self.line_map = f"// codegen failed: {exc}", {}
+        self._busy = True
         self.edit.setPlainText(text)
+        self._busy = False
+
+    def highlight_nodes(self, names):
+        """Highlight (and scroll to) the code lines produced by the given node names."""
+        names = set(names)
+        sels, first = [], None
+        color = QColor(theme.current().get("tab.accent"))
+        color.setAlpha(70)
+        for line, owners in sorted(self.line_map.items()):
+            if names & set(owners):
+                cur = QTextCursor(self.edit.document().findBlockByLineNumber(line))
+                sel = QTextEdit.ExtraSelection()
+                sel.cursor = cur
+                sel.format.setBackground(color)
+                sel.format.setProperty(QTextFormat.FullWidthSelection, True)
+                sels.append(sel)
+                first = cur if first is None else first
+        self.edit.setExtraSelections(sels)
+        if first is not None:
+            self._busy = True
+            self.edit.setTextCursor(first)
+            self.edit.ensureCursorVisible()
+            self._busy = False
+
+    def _cursor_moved(self):
+        if self._busy:
+            return
+        owners = self.line_map.get(self.edit.textCursor().blockNumber())
+        if owners:
+            self.node_requested.emit(owners[0])
 
     def copy(self):
         QGuiApplication.clipboard().setText(self.edit.toPlainText())

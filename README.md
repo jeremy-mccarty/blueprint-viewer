@@ -20,6 +20,8 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 - Search nodes by name, class or pin.
 - Three switchable themes (Editor, Drafting, Terminal) plus Unreal Classic, under View > Theme, remembered between runs.
 - Offline, rule-based pseudocode panel (C++, AngelScript, Verse-style) with Copy. Heuristic: expect edits.
+- Click a node to highlight the code lines it produced; click a code line to select its node.
+- Window layout, last theme and code dialect are remembered (View > Reset layout restores defaults).
 - Export the graph as PNG or SVG; recent snippets under File > Recent.
 - Clipboard detection offers to render a freshly copied Blueprint.
 - Built with PySide6 (Qt).

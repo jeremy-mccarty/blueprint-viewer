@@ -5,6 +5,17 @@ AS_OVERRIDES = {"BeginPlay", "Tick", "ActorBeginOverlap"}
 HEADER = "pseudocode, rule-based, may need edits"
 
 
+class Line(str):
+    """A rendered line that remembers which graph nodes produced it."""
+    nodes: tuple = ()
+
+
+def tag(text, srcmap, stmt):
+    line = Line(text)
+    line.nodes = tuple(srcmap.get(id(stmt), ())) if srcmap else ()
+    return line
+
+
 @dataclass(frozen=True)
 class Dialect:
     name: str
@@ -30,11 +41,12 @@ class Dialect:
         return f"({self.expr(e[2])} {self.ops.get(e[1], e[1])} {self.expr(e[3])})"
 
     # -- stmts
-    def block(self, stmts, ind):
+    def block(self, stmts, ind, srcmap=None):
         pad = "    " * ind
         out = []
         for s in stmts:
             k = s[0]
+            first = len(out)
             if k == "comment":
                 out.append(f"{pad}{self.comment} {s[1]}")
             elif k == "call":
@@ -46,24 +58,26 @@ class Dialect:
                 out.append(pad + self.assign_fmt.format(var=s[1], val=self.expr(s[2])) + self.stmt_end)
             elif k == "if":
                 out.append(pad + self.if_fmt.format(cond=self.expr(s[1])))
-                out += self.block(s[2], ind + 1) or [f"{pad}    {self.comment} (empty)"]
+                out += self.block(s[2], ind + 1, srcmap) or [f"{pad}    {self.comment} (empty)"]
                 if self.braces:
                     out.append(f"{pad}}}" + (f" {self.else_kw} {{" if s[3] else ""))
                 elif s[3]:
                     out.append(f"{pad}{self.else_kw}")
                 if s[3]:
-                    out += self.block(s[3], ind + 1)
+                    out += self.block(s[3], ind + 1, srcmap)
                     if self.braces:
                         out.append(f"{pad}}}")
             elif k in ("for", "fori", "while", "switch"):
-                out += self.loop_block(s, ind)
+                out += self.loop_block(s, ind, srcmap)
             elif k == "seq":
                 for i, sub in enumerate(s[1]):
-                    out.append(f"{pad}{self.comment} then_{i}")
-                    out += self.block(sub, ind)
+                    out.append(tag(f"{pad}{self.comment} then_{i}", srcmap, s))
+                    out += self.block(sub, ind, srcmap)
+            if k != "seq" and len(out) > first:
+                out[first] = tag(out[first], srcmap, s)
         return out
 
-    def loop_block(self, s, ind):
+    def loop_block(self, s, ind, srcmap=None):
         pad, k = "    " * ind, s[0]
         for_f, fori_f, while_f, switch_f, case_f = self.loops
         op = " {" if self.braces else ""
@@ -72,7 +86,7 @@ class Dialect:
             out = [pad + switch_f.format(e=self.expr(s[1])) + op]
             for label, body in s[2]:
                 out.append(f"{pad}    " + case_f.format(label=label))
-                out += self.block(body, ind + 2) or [f"{pad}        {self.comment} (empty)"]
+                out += self.block(body, ind + 2, srcmap) or [f"{pad}        {self.comment} (empty)"]
                 if self.braces:
                     out.append(f"{pad}        break;")
             return out + cl
@@ -82,19 +96,25 @@ class Dialect:
             head, body = fori_f.format(var=s[1], a=self.expr(s[2]), b=self.expr(s[3])), s[4]
         else:
             head, body = while_f.format(cond=self.expr(s[1])), s[2]
-        return [pad + head + op] + (self.block(body, ind + 1) or [f"{pad}    {self.comment} (empty)"]) + cl
+        return [pad + head + op] + (self.block(body, ind + 1, srcmap) or [f"{pad}    {self.comment} (empty)"]) + cl
 
     def render(self, funcs):
+        return self.render_mapped(funcs)[0]
+
+    def render_mapped(self, funcs, srcmap=None):
+        """-> (text, {line index: [node names]})."""
         lines = [f"{self.comment} {HEADER}"]
         for name, body in funcs:
             lines.append("")
             if self.pre_func:
                 lines += self.pre_func(name)
-            lines.append(self.func_fmt.format(name=name) + (" {" if self.braces else ""))
-            lines += self.block(body, 1) or [f"    {self.comment} (empty)"]
+            lines.append(tag(self.func_fmt.format(name=name) + (" {" if self.braces else ""),
+                             {id(name): (srcmap or {}).get("func:" + name, ())} if srcmap else None, name))
+            lines += self.block(body, 1, srcmap) or [f"    {self.comment} (empty)"]
             if self.braces:
                 lines.append("}")
-        return "\n".join(lines) + "\n"
+        line_map = {i: list(l.nodes) for i, l in enumerate(lines) if getattr(l, "nodes", ())}
+        return "\n".join(lines) + "\n", line_map
 
 
 def _as_pre(name):

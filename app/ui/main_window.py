@@ -105,6 +105,7 @@ class MainWindow(QMainWindow):
         self.undo_stack = QUndoStack(self)
         self.scene.items_moved.connect(lambda moves: self.undo_stack.push(MoveCommand(moves)))
         self.view.mime_dropped.connect(self.load_dropped)
+        self.code_panel.node_requested.connect(self.select_node_by_name)
         self.setAcceptDrops(True)
 
         self.settings = QSettings("blueprint-viewer", "app")
@@ -232,6 +233,16 @@ class MainWindow(QMainWindow):
         self.scene.update()
         self.view.viewport().update()
 
+    def select_node_by_name(self, name):
+        item = next((i for i in self.node_items() if i.node.name == name), None)
+        if item is None or item.isSelected() and len(self.scene.selectedItems()) == 1:
+            return
+        self.scene.clearSelection()  # selection handler below skips re-highlighting the code
+        self._from_code = True
+        item.setSelected(True)
+        self._from_code = False
+        self.view.centerOn(item)
+
     def after_edit(self):
         """Model changed by undo/redo/delete: refresh code panel, counts."""
         if self.graph:
@@ -269,6 +280,8 @@ class MainWindow(QMainWindow):
     def on_selection(self):
         sel = [i for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
         self.details.show_node(sel[0].node if len(sel) == 1 else None, count=len(sel))
+        if not getattr(self, "_from_code", False):
+            self.code_panel.highlight_nodes([i.node.name for i in sel])
         self.update_status()
 
     def update_status(self):
