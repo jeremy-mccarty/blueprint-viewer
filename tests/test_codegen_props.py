@@ -60,7 +60,6 @@ def test_operator_and_comma_spacing(f, d):
         assert not re.search(r"\S(==|!=|>=|<=|&&|\|\|)\S", code), l
 
 
-@pytest.mark.xfail(reason="C2 pending: minimal parens", strict=False)
 @pytest.mark.parametrize("f,d", CASES, ids=ids)
 def test_no_double_parens_around_condition_or_raw_class_names(f, d):
     out = gen(f, d)
