@@ -309,12 +309,13 @@ class _Layout:
             cursor = maxb + COMP_GAP
         if not out:
             return out
-        ax = min(n.x for n in self.nodes)  # keep the diagram where it was
-        ay = min(n.y for n in self.nodes)
-        res = {}
-        for name, (x, y) in out.items():
-            off = self.anchor_off(self.by[name])
-            res[name] = (_snap(x + ax), _snap(y + ay + off) - off)
+        # Anchor on the snapped pin line of the topmost node and the snapped left edge, so that the
+        # output (whose pin lines are all on the grid) maps to the same anchor on the next pass.
+        offs = {n.name: self.anchor_off(n) for n in self.nodes}
+        ax = _snap(min(n.x for n in self.nodes))
+        ay = _snap(min(n.y + offs[n.name] for n in self.nodes))
+        base = min(y + offs[name] for name, (_, y) in out.items())
+        res = {name: (_snap(x + ax), _snap(y + offs[name] - base + ay) - offs[name]) for name, (x, y) in out.items()}
         return res
 
 

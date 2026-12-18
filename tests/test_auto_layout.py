@@ -122,11 +122,10 @@ def test_reaches_fixed_point_within_two_passes(name):
 
 @pytest.mark.parametrize("name", list(GRAPHS))
 def test_idempotent_strict(name):
-    """Formatting an already-formatted graph should not move it (currently shifts by one 8px snap step)."""
+    """Formatting an already-formatted graph should not move it."""
     g = GRAPHS[name]()
     a = layout_graph(g).positions; apply(g, a)
-    if layout_graph(g).positions != a:
-        pytest.xfail("second Format shifts some nodes by 8px (see docs/STATUS.md)")
+    assert layout_graph(g).positions == a
 
 
 def test_does_not_mutate_input():
