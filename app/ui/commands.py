@@ -55,3 +55,27 @@ class DeleteCommand(QUndoCommand):
             scene.addItem(wire)
             wire.update_path()
         self.window.after_edit()
+
+
+class FormatCommand(QUndoCommand):
+    """Auto-layout as ONE undo step. moves: [(item, old, new)]; comments: [(item, old_rect, new_rect)]."""
+
+    def __init__(self, moves, comments, text="Format nodes"):
+        super().__init__(text)
+        self.moves, self.comments = moves, comments
+        self._first = True
+
+    def redo(self):
+        if self._first:  # already applied (possibly animated) by the caller
+            self._first = False
+            return
+        for item, _old, new in self.moves:
+            item.setPos(new)
+        for item, _old, new in self.comments:
+            item.set_rect(*new)
+
+    def undo(self):
+        for item, old, _new in self.moves:
+            item.setPos(old)
+        for item, old, _new in self.comments:
+            item.set_rect(*old)

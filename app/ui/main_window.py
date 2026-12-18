@@ -1,8 +1,9 @@
+import os
 import re
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QPointF, QVariantAnimation
 from PySide6.QtGui import QKeySequence, QUndoStack, QPainter, QPixmap, QPen, QAction, QIcon, QActionGroup, QGuiApplication
 from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayout, QLabel, QTabWidget, QToolButton, QMainWindow, QLineEdit,
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
@@ -12,7 +13,9 @@ from app.blueprint.titles import node_title
 from app.blueprint.parser import parse_blueprint_text
 from app.ui.code_panel import CodePanel
 from app.services.dropload import read_mime
-from app.ui.commands import DeleteCommand, MoveCommand
+from app.layout.auto_layout import default_pin_y, layout_graph
+from app.scene.comment_item import CommentItem
+from app.ui.commands import DeleteCommand, FormatCommand, MoveCommand
 from app.ui.panels import CompilerPanel, DetailsPanel
 from app.services import recent
 from app.services.export import export_svg
@@ -136,13 +139,17 @@ class MainWindow(QMainWindow):
         self.delete_action = QAction("Delete selected", self)
         self.delete_action.setShortcut("Delete")
         self.delete_action.triggered.connect(self.delete_selected)
+        self.format_action = QAction("Format nodes", self)
+        self.format_action.setShortcut("Ctrl+Shift+F")
+        self.format_action.setToolTip("Auto-organize nodes (selection if 2+ selected)")
+        self.format_action.triggered.connect(self.format_nodes)
         select_all = QAction("Select all nodes", self)
         select_all.setShortcut("Ctrl+A")
         select_all.triggered.connect(self.select_all_nodes)
         paste = QAction("Paste && render", self)
         paste.setShortcut("Ctrl+V")
         paste.triggered.connect(self.paste_and_render)
-        for a in (undo, redo, None, self.delete_action, select_all, None, paste):
+        for a in (undo, redo, None, self.delete_action, self.format_action, select_all, None, paste):
             edit.addSeparator() if a is None else edit.addAction(a)
         self.statusBar().showMessage("Pan: middle/right-drag or Space+drag. Select: drag on empty canvas (Shift/Ctrl adds). Delete removes.", 15000)
 
@@ -162,6 +169,7 @@ class MainWindow(QMainWindow):
         render.triggered.connect(self.render)
         bar.addAction(render)
         bar.addAction(fit)
+        bar.addAction(self.format_action)
         self.clip_action = QAction("Render clipboard?", self)
         self.clip_action.triggered.connect(self.paste_and_render)
         self.clip_action.setVisible(False)
@@ -248,6 +256,58 @@ class MainWindow(QMainWindow):
         if self.graph:
             self.code_panel.set_graph(self.graph)
         self.update_status()
+
+    def format_nodes(self):
+        """Auto-layout all nodes, or just the selection when 2+ nodes are selected. One undo step."""
+        items = {i.node.name: i for i in self.node_items()}
+        if not items or not self.graph:
+            return
+        sel = [i for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
+        only = {i.node.name for i in sel} if len(sel) >= 2 else None
+
+        def pin_y(node, pin):
+            item = items.get(node.name)
+            pi = item.pin_items.get(id(pin)) if item else None
+            return pi.pos().y() if pi else default_pin_y(node, pin)
+        result = layout_graph(self.graph, {n: i.size for n, i in items.items()}, pin_y, only)
+        if only is not None and result.positions:  # selection: keep its top-left where it was
+            ox = min(items[n].pos().x() for n in only)
+            oy = min(items[n].pos().y() for n in only)
+            dx = ox - min(x for x, _ in result.positions.values())
+            dy = oy - min(y for _, y in result.positions.values())
+            result.positions = {n: (x + dx, y + dy) for n, (x, y) in result.positions.items()}
+        moves = [(items[n], items[n].pos(), QPointF(x, y)) for n, (x, y) in result.positions.items()
+                 if n in items and items[n].pos() != QPointF(x, y)]
+        comp = {i.node.name: i for i in self.scene.items() if isinstance(i, CommentItem)}
+        comments = [(comp[n], (comp[n].pos().x(), comp[n].pos().y(), *comp[n].size), r)
+                    for n, r in result.comments.items() if n in comp]
+        count = len(result.positions)
+        if not moves and not comments:
+            self.statusBar().showMessage(f"Formatted {count} nodes (already tidy)", 5000)
+            return
+
+        def apply(t):
+            for item, old, new in moves:
+                item.setPos(old + (new - old) * t)
+            for item, old, new in comments:
+                item.set_rect(*(o + (n - o) * t for o, n in zip(old, new)))
+
+        def finish():
+            apply(1.0)
+            self.undo_stack.push(FormatCommand(moves, comments))
+            if only is None:
+                self.view.fit()
+            self.statusBar().showMessage(f"Formatted {count} nodes", 5000)
+        if os.environ.get("BV_NO_ANIM") or os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+            return finish()
+        anim = QVariantAnimation(self)
+        anim.setDuration(200)
+        anim.setStartValue(0.0)
+        anim.setEndValue(1.0)
+        anim.valueChanged.connect(lambda v: apply(float(v)))
+        anim.finished.connect(finish)
+        self._format_anim = anim
+        anim.start()
 
     def delete_selected(self):
         items = [i for i in self.scene.selectedItems() if hasattr(i, "node")]

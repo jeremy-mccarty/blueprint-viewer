@@ -16,6 +16,12 @@ class CommentItem(QGraphicsObject):
         self.setZValue(-10)
         self.setPos(node.x, node.y)
 
+    def set_rect(self, x, y, w, h):
+        self.prepareGeometryChange()
+        self.size = (float(w), float(h))
+        self.setPos(x, y)
+        self.update()
+
     def boundingRect(self):
         return QRectF(-2, -2, self.size[0] + 4, self.size[1] + 4)
 

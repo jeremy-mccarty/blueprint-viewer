@@ -235,8 +235,11 @@ class _Layout:
         pos, placed = {}, set()
         state = {"bottom": 0.0}
 
-        def place_pure(n, nx, ny):
-            cursor = ny
+        def place_pure(n, nx, ny, floor=None):
+            if floor is None:  # keep pure nodes below the exec lane so its wire stays visible
+                ex = next((p for p in _vis(n) if p.category == "exec"), None)
+                floor = ny + self.pin_y(n, ex) + 16 if ex else ny
+            cursor = floor
             for e in owned.get(n.name, ()):
                 p = e.src_node
                 if p.name in placed:
@@ -248,7 +251,7 @@ class _Layout:
                 pos[p.name] = (nx - COL_GAP - w, py)
                 cursor = py + h + PURE_GAP
                 state["bottom"] = max(state["bottom"], py + h)
-                place_pure(p, nx - COL_GAP - w, py)
+                place_pure(p, nx - COL_GAP - w, py, floor)
 
         def place(n, y):
             placed.add(n.name)
