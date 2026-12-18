@@ -2,6 +2,7 @@
 from PySide6.QtGui import QFont, QFontMetricsF, QGuiApplication
 
 from app import theme
+from app.blueprint.titles import node_title
 
 HEADER_H = 24  # defaults; live values come from theme tokens via metrics()
 ROW_H = 18
@@ -81,7 +82,9 @@ def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     lw = max([text_width(pin_label(p), font) + (text_width(p.default_value, font) + 6 if p.default_value and p.category != "exec" else 0)
               for p in ins] + [0])
     rw = max([text_width(pin_label(p), font) for p in outs] + [0])
-    title = text_width(node.display_name or node.name, font) + 2 * PAD
+    bold = QFont(font)
+    bold.setBold(True)
+    title = text_width(node_title(node), bold) + 2 * PAD + 6
     w = max(MIN_W, title, lw + rw + 4 * PAD + 2 * PIN_R + 12)
     h = header_h + rows * row_h + 2 * PAD
     return w, h

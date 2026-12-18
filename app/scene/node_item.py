@@ -3,6 +3,7 @@ from PySide6.QtGui import QColor, QFont, QPen
 from PySide6.QtWidgets import QGraphicsObject
 
 from app import theme
+from app.blueprint.titles import node_title
 from app.scene import layout
 from app.scene.pin_item import PinItem
 
@@ -45,7 +46,7 @@ class NodeItem(QGraphicsObject):
         bold.setBold(True)
         painter.setFont(bold)
         painter.drawText(QRectF(layout.PAD, 0, w - 2 * layout.PAD, hh),
-                         Qt.AlignVCenter | Qt.AlignLeft, self.node.display_name or self.node.name)
+                         Qt.AlignVCenter | Qt.AlignLeft, node_title(self.node))
         painter.setFont(font)
         for pi in self.pin_items.values():
             pin = pi.pin

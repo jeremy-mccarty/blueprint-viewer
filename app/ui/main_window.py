@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (QDockWidget, QFileDialog, QHBoxLayout, QMainWindo
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
 from app import theme
+from app.blueprint.titles import node_title
 from app.blueprint.parser import parse_blueprint_text
 from app.ui.code_panel import CodePanel
 from app.services import recent
@@ -136,7 +137,7 @@ class MainWindow(QMainWindow):
 
     def matches(self, item, q):
         n = item.node
-        hay = [n.display_name, n.class_name, n.name] + [p.name for p in n.pins]
+        hay = [n.display_name, node_title(n), n.class_name, n.name] + [p.name for p in n.pins]
         return any(q in h.lower() for h in hay)
 
     def node_items(self):

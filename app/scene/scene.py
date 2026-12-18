@@ -9,6 +9,9 @@ from app.scene.node_item import NodeItem
 from app.scene.wire_item import WireItem
 
 
+MAX_PIXELS = 16_000_000
+
+
 class GraphScene(QGraphicsScene):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -57,6 +60,7 @@ class GraphScene(QGraphicsScene):
         src = self.itemsBoundingRect().adjusted(-margin, -margin, margin, margin)
         if src.isEmpty():
             src = QRectF(0, 0, 200, 100)
+        scale = min(scale, (MAX_PIXELS / (src.width() * src.height())) ** 0.5)  # cap huge graphs
         img = QImage(int(src.width() * scale), int(src.height() * scale), QImage.Format_ARGB32)
         img.fill(theme.current().color("canvas.bg"))
         p = QPainter(img)
