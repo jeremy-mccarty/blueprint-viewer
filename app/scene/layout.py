@@ -1,0 +1,67 @@
+"""Pure-ish node layout: sizes and pin slots."""
+from PySide6.QtGui import QFont, QFontMetricsF, QGuiApplication
+
+HEADER_H = 24
+ROW_H = 18
+PAD = 6
+MIN_W = 120
+PIN_R = 5
+
+
+def node_kind(node) -> str:
+    c = node.class_name or ""
+    if c.startswith("MaterialExpression") or c == "MaterialGraphNode":
+        return "material"
+    if "Event" in c:
+        return "event"
+    if "Variable" in c:
+        return "variable"
+    if "Macro" in c:
+        return "macro"
+    if any(k in c for k in ("IfThenElse", "ExecutionSequence", "Switch")):
+        return "flow"
+    if "CallFunction" in c:
+        has_exec = any(p.category == "exec" for p in node.pins if not p.hidden)
+        return "function" if has_exec else "pure"
+    return "default"
+
+
+def visible_pins(node):
+    return [p for p in node.pins if not p.hidden]
+
+
+def inputs(node):
+    return [p for p in visible_pins(node) if p.direction != "EGPD_Output"]
+
+
+def outputs(node):
+    return [p for p in visible_pins(node) if p.direction == "EGPD_Output"]
+
+
+def pin_slot(node, pin):
+    """-> (side 'left'|'right', row index)."""
+    if pin.direction == "EGPD_Output":
+        return "right", outputs(node).index(pin)
+    return "left", inputs(node).index(pin)
+
+
+def text_width(text: str, font: QFont | None = None) -> float:
+    if QGuiApplication.instance() is None:
+        return 7.0 * len(text)
+    return QFontMetricsF(font or QFont()).horizontalAdvance(text)
+
+
+def pin_label(pin) -> str:
+    return pin.name if pin.category != "exec" or pin.name not in ("execute", "then") else ""
+
+
+def node_size(node, font: QFont | None = None, header_h=HEADER_H, row_h=ROW_H):
+    """-> (width, height) in scene units."""
+    ins, outs = inputs(node), outputs(node)
+    rows = max(len(ins), len(outs))
+    lw = max([text_width(pin_label(p), font) for p in ins] + [0])
+    rw = max([text_width(pin_label(p), font) for p in outs] + [0])
+    title = text_width(node.display_name or node.name, font) + 2 * PAD
+    w = max(MIN_W, title, lw + rw + 4 * PAD + 2 * PIN_R + 12)
+    h = header_h + rows * row_h + 2 * PAD
+    return w, h
