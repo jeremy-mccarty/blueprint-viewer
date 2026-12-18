@@ -32,7 +32,7 @@ def isolate(tmp_path):
 
 
 def test_theme_files_exist():
-    assert FILES and "unreal_classic" in [f.stem for f in FILES]
+    assert FILES and "editor" in [f.stem for f in FILES]
 
 
 @pytest.mark.parametrize("f", FILES, ids=lambda f: f.stem)
@@ -150,19 +150,6 @@ def test_background_differs_between_themes(qtbot):
     if len(bgs) > 1:
         assert len(seen) > 1
 
-
-def test_window_theme_menu_and_persistence(qtbot):
-    from app.ui.main_window import MainWindow
-    w = MainWindow()
-    qtbot.addWidget(w)
-    acts = [a for m in w.menuBar().findChildren(type(w.menuBar().addMenu("x"))) for a in m.actions()]
-    titles = {a.text() for a in acts}
-    for th in theme.themes().values():
-        assert th.name in titles
-    last = list(theme.themes())[-1]
-    theme.set_theme(last)
-    assert w.settings.value("theme") == last
-    assert last in w.styleSheet() or theme.themes()[last].tokens["accent"] in w.styleSheet()
 
 
 @pytest.mark.parametrize("f", FILES, ids=lambda f: f.stem)

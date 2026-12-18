@@ -112,9 +112,7 @@ class MainWindow(QMainWindow):
         self.setAcceptDrops(True)
 
         self.settings = QSettings("blueprint-viewer", "app")
-        saved = self.settings.value("theme", "")
-        if saved in theme.themes():
-            theme.set_theme(saved)
+        self.settings.remove("theme")  # single-theme app: drop stale saved theme names
         theme.bus.changed.connect(self.apply_theme)
 
         menu = self.menuBar().addMenu("&File")
@@ -190,14 +188,6 @@ class MainWindow(QMainWindow):
         QGuiApplication.clipboard().dataChanged.connect(self.check_clipboard)
         for dock in (self.input_dock, self.details, self.code_panel, self.compiler):
             view_menu.addAction(dock.toggleViewAction())
-        theme_menu = view_menu.addMenu("Theme")
-        group = QActionGroup(self)
-        for tid, th in theme.themes().items():
-            a = QAction(th.name, self, checkable=True)
-            a.setChecked(th is theme.current())
-            a.triggered.connect(lambda _c=False, tid=tid: theme.set_theme(tid))
-            group.addAction(a)
-            theme_menu.addAction(a)
         self.apply_theme(theme.current())
 
         reset = QAction("Reset layout", self)
@@ -238,7 +228,6 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(theme.build_qss(th))
         self.search_action.setIcon(search_icon(th.color("text.dim")))
         self.update_status()
-        self.settings.setValue("theme", theme.current_id())
         self.scene.update()
         self.view.viewport().update()
 
@@ -348,8 +337,7 @@ class MainWindow(QMainWindow):
     def update_status(self):
         g = getattr(self, "graph", None)
         sel = [i.node for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
-        parts = [f"{len(g.nodes)} nodes" if g else "no graph", f"Zoom {round(self.view.zoom * 100)}%",
-                 f"Theme: {theme.current().name}"]
+        parts = [f"{len(g.nodes)} nodes" if g else "no graph", f"Zoom {round(self.view.zoom * 100)}%"]
         if sel:
             parts.append("Selected: " + (node_title(sel[0]) if len(sel) == 1 else f"{len(sel)} nodes"))
         self.status_label.setText("   |   ".join(parts))

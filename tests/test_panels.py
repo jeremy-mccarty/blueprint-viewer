@@ -146,11 +146,6 @@ def test_status_shows_selection(win, bp_text):
     assert "Selected: PrintString" in win.status_label.text()
 
 
-def test_status_shows_theme(win):
-    from app import theme
-    win.update_status()
-    assert theme.current().name in win.status_label.text()
-
 
 def test_paint_with_watermark_no_crash(win, bp_text):
     load(win, bp_text)

@@ -87,7 +87,7 @@ def current() -> Theme:
     global _current
     if _current is None:
         t = themes()
-        _current = t.get("unreal_classic") or next(iter(t.values()))
+        _current = t.get("editor") or next(iter(t.values()))
     return _current
 
 

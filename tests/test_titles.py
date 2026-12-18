@@ -37,7 +37,7 @@ def test_split_camel():
 def test_title_not_clipped(qtbot, disp):
     n = Node("n", display_name=disp, class_name="K2Node_CallFunction")
     w, _ = layout.node_size(n)
-    f = QFont(); f.setBold(True)
+    f = layout.node_font(); f.setBold(True)
     need = QFontMetricsF(f).horizontalAdvance(node_title(n)) + 2 * layout.PAD
     assert w >= need
 
@@ -46,7 +46,7 @@ def test_node_item_rect_fits_title(qtbot, bp_text):
     s = GraphScene()
     s.load_graph(parse_blueprint_text(bp_text))
     for it in [i for i in s.items() if isinstance(i, NodeItem)]:
-        f = QFont(); f.setBold(True)
+        f = layout.node_font(); f.setBold(True)
         assert it.boundingRect().width() >= QFontMetricsF(f).horizontalAdvance(node_title(it.node)) + 2 * layout.PAD
 
 

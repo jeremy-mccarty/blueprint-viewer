@@ -20,10 +20,10 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 - Hover a pin for its type, default and connections; hover a wire to highlight it and see `Source.Pin -> Target.Pin`. Click a wire to select both end nodes, double-click a pin to select everything linked to it, `Alt`+click a node to select its whole connected chain.
 - Comment boxes, node hover/selection highlights, and a minimap.
 - Search nodes by name, class or pin.
-- Three switchable themes (Editor, Drafting, Terminal) plus Unreal Classic, under View > Theme, remembered between runs.
+- Single UE5-style dark theme ("Editor"), defined by tokens in `app/themes/editor.json` (add another JSON there to add a theme).
 - Offline, rule-based pseudocode panel (C++, AngelScript, Verse-style) with Copy. Heuristic: expect edits.
 - Click a node to highlight the code lines it produced; click a code line to select its node.
-- Window layout, last theme and code dialect are remembered (View > Reset layout restores defaults).
+- Window layout and code dialect are remembered (View > Reset layout restores defaults).
 - Export the graph as PNG or SVG; recent snippets under File > Recent.
 - Clipboard detection offers to render a freshly copied Blueprint.
 - Built with PySide6 (Qt).

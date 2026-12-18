@@ -27,8 +27,8 @@ def test_header_token_wiring(qtbot, tid):
     assert t.color("header.pure") != t.color("header.event")
 
 
-def test_unreal_classic_pure_is_green(qtbot):
-    c = theme.themes()["unreal_classic"].color("header.pure")
+def test_editor_pure_is_green(qtbot):
+    c = theme.themes()["editor"].color("header.pure")
     assert c.green() > c.red() and c.green() > c.blue()
 
 

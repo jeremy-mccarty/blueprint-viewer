@@ -12,14 +12,10 @@ def make(qtbot):
 
 
 def test_theme_and_dialect_round_trip(qtbot):
-    other = [k for k in theme.themes() if k != theme.current_id()][0]
     w1 = make(qtbot)
-    theme.set_theme(other)
     w1.code_panel.combo.setCurrentIndex(w1.code_panel.combo.findData("verse"))
     w1.close()
-    theme._current = None  # fresh process: theme module state forgotten
     w2 = make(qtbot)
-    assert theme.current_id() == other
     assert w2.code_panel.combo.currentData() == "verse"
 
 
