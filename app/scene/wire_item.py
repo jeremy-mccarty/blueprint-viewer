@@ -1,8 +1,9 @@
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QPainterPath, QPen
+from PySide6.QtGui import QColor, QPainterPath, QPainterPathStroker, QPen
 from PySide6.QtWidgets import QGraphicsPathItem
 
 from app import theme
+from app.blueprint.titles import node_title
 
 
 class WireItem(QGraphicsPathItem):
@@ -12,6 +13,7 @@ class WireItem(QGraphicsPathItem):
         self.hovered = False
         self.setZValue(-1)
         self.setAcceptHoverEvents(True)
+        self.setCursor(Qt.PointingHandCursor)
         self.setFlag(QGraphicsPathItem.ItemIsSelectable, False)
         src_pin_item.wires.append(self)
         dst_pin_item.wires.append(self)
@@ -28,6 +30,19 @@ class WireItem(QGraphicsPathItem):
         self.prepareGeometryChange()
         self.setPath(path)
         self.update()
+
+    def shape(self):
+        """Thick invisible stroke (~8 screen px) so thin wires are easy to hit at any zoom."""
+        views = self.scene().views() if self.scene() else []
+        zoom = views[0].transform().m11() if views else 1.0
+        stroker = QPainterPathStroker()
+        stroker.setWidth(max(8.0 / max(zoom, 0.05), 4.0))
+        return stroker.createStroke(self.path())
+
+    def tooltip_text(self):
+        a, b = self.src, self.dst
+        return (f"{node_title(a.node_item.node)}.{a.pin.name} \u2192 {node_title(b.node_item.node)}.{b.pin.name} "
+                f"({a.type_text()})")
 
     def boundingRect(self):
         return super().boundingRect().adjusted(-8, -8, 8, 8)
@@ -54,8 +69,24 @@ class WireItem(QGraphicsPathItem):
 
     def hoverEnterEvent(self, event):
         self.hovered = True
+        self.setToolTip(self.tooltip_text())
+        self.src.highlight = self.dst.highlight = True
+        self.src.update()
+        self.dst.update()
+        if hasattr(self.scene(), "dim_except"):
+            self.scene().dim_except([self])
         self.update()
 
     def hoverLeaveEvent(self, event):
         self.hovered = False
+        self.src.highlight = self.dst.highlight = False
+        self.src.update()
+        self.dst.update()
+        if hasattr(self.scene(), "undim"):
+            self.scene().undim()
         self.update()
+
+    def mousePressEvent(self, event):
+        """Click a wire: select both end nodes."""
+        self.scene().select_only([self.src.node_item, self.dst.node_item])
+        event.accept()

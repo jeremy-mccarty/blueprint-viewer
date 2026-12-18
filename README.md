@@ -17,6 +17,7 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 - Unreal-style nodes: colored headers, inputs left, outputs right, exec triangles and typed data pins, bezier wires.
 - Drag nodes (wires follow), zoom with the mouse wheel, pan by dragging empty space, `F` to fit.
 - **Format** button (Ctrl+Shift+F): auto-organizes nodes into straight exec rows with branches fanned out and pure nodes tucked to the left of their consumer; formats just the selection when 2+ nodes are selected; one undo step.
+- Hover a pin for its type, default and connections; hover a wire to highlight it and see `Source.Pin -> Target.Pin`. Click a wire to select both end nodes, double-click a pin to select everything linked to it, `Alt`+click a node to select its whole connected chain.
 - Comment boxes, node hover/selection highlights, and a minimap.
 - Search nodes by name, class or pin.
 - Three switchable themes (Editor, Drafting, Terminal) plus Unreal Classic, under View > Theme, remembered between runs.

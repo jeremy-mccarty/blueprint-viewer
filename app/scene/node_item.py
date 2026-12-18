@@ -41,6 +41,22 @@ class NodeItem(QGraphicsObject):
                 wire.update()
         self.update()
 
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton and event.modifiers() & Qt.AltModifier and self.scene():
+            self.scene().select_only(self.scene().connected_component(self))  # Alt+click: whole chain
+            self._alt_select = True
+            event.accept()
+            return
+        self._alt_select = False
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if getattr(self, "_alt_select", False):  # default release would collapse the selection to this node
+            self._alt_select = False
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
     def hoverEnterEvent(self, event):
         self.hovered = True
         self._touch_wires()

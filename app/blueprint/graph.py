@@ -9,6 +9,7 @@ class Pin:
     direction: str
     category: str = ""            # e.g. 'exec', 'object', 'struct', 'bool', etc.
     default_value: str = ""
+    subtype: str = ""              # e.g. 'Actor' for an object pin, 'double' for real
     hidden: bool = False            # some pins like 'self' are marked hidden in the source
     pending_links: List[str] = field(default_factory=list)
 

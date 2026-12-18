@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtCore import QPointF, QVariantAnimation
 from PySide6.QtGui import QKeySequence, QUndoStack, QPainter, QPixmap, QPen, QAction, QIcon, QActionGroup, QGuiApplication
-from PySide6.QtWidgets import (QApplication, QDockWidget, QFileDialog, QHBoxLayout, QLabel, QTabWidget, QToolButton, QMainWindow, QLineEdit,
+from PySide6.QtWidgets import (QApplication, QToolTip, QDockWidget, QFileDialog, QHBoxLayout, QLabel, QTabWidget, QToolButton, QMainWindow, QLineEdit,
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
 from app import theme
@@ -233,6 +233,7 @@ class MainWindow(QMainWindow):
         app = QApplication.instance()
         if app and app.style().objectName().lower() != "fusion":
             app.setStyle("Fusion")  # once; palette below is per-window so other windows stay cheap
+        QToolTip.setPalette(theme.palette(th))  # cheap and global; QSS rule below styles window-parented tips
         self.setPalette(theme.palette(th))
         self.setStyleSheet(theme.build_qss(th))
         self.search_action.setIcon(search_icon(th.color("text.dim")))

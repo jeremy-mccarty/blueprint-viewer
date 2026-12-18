@@ -3,6 +3,7 @@ from PySide6.QtGui import QPolygonF
 from PySide6.QtWidgets import QGraphicsItem
 
 from app import theme
+from app.blueprint.titles import node_title
 from app.scene import layout
 
 
@@ -11,6 +12,9 @@ class PinItem(QGraphicsItem):
         super().__init__(node_item)
         self.pin, self.node_item, self.side, self.row = pin, node_item, side, row
         self.wires = []
+        self.highlight = False
+        self.setAcceptHoverEvents(True)
+        self.setCursor(Qt.PointingHandCursor)
         r = layout.PIN_R
         w = node_item.size[0]
         cx = 0 if side == "left" else w
@@ -39,7 +43,7 @@ class PinItem(QGraphicsItem):
             painter.setBrush(gc)
             painter.drawEllipse(QPointF(0, 0), r + 1.5, r + 1.5)
         painter.setPen(col)
-        filled = any(w.scene() for w in self.wires) or not int(t.get("pin.hollow"))
+        filled = any(w.scene() for w in self.wires) or self.highlight or not int(t.get("pin.hollow"))
         painter.setBrush(col if filled else Qt.NoBrush)
         if self.pin.category == "exec":
             painter.drawPolygon(QPolygonF([QPointF(-r, -r), QPointF(r, 0), QPointF(-r, r)]))
@@ -51,3 +55,60 @@ class PinItem(QGraphicsItem):
             painter.drawRect(QRectF(-d, -d, 2 * d, 2 * d))
         else:
             painter.drawEllipse(QPointF(0, 0), d, d)
+
+    # ---- links come straight from the wires built at render time (no recompute per mouse move)
+    def linked(self):
+        """[(other PinItem, WireItem)]"""
+        return [(w.dst if w.src is self else w.src, w) for w in self.wires if w.scene() is self.scene()]
+
+    TYPE_NAMES = {"exec": "Exec", "bool": "Boolean", "int": "Integer", "int64": "Integer64", "real": "Float",
+                  "float": "Float", "string": "String", "name": "Name", "text": "Text", "object": "Object Reference",
+                  "class": "Class Reference", "struct": "Structure", "byte": "Byte", "delegate": "Delegate",
+                  "wildcard": "Wildcard", "interface": "Interface"}
+
+    def type_text(self):
+        pin = self.pin
+        base = self.TYPE_NAMES.get(pin.category, pin.category.title() or "Unknown")
+        sub = pin.subtype
+        if pin.category in ("real", "float") and sub in ("double", "float", ""):
+            return "Float"
+        return f"{base}: {sub}" if sub and pin.category != "exec" else base
+
+    def tooltip_html(self):
+        pin = self.pin
+        d = "Output" if pin.direction == "EGPD_Output" else "Input"
+        rows = [f"<b>{pin.name or '(unnamed)'}</b> &nbsp;<span style='color:#999'>{d}</span>",
+                f"Type: {self.type_text()}"]
+        if pin.default_value and pin.category != "exec":
+            rows.append(f"Default: {pin.default_value}")
+        links = self.linked()
+        if not links:
+            rows.append("Not connected")
+        else:
+            names = [f"{node_title(o.node_item.node)}.{o.pin.name}" for o, _w in links]
+            rows.append("Connected to: " + ", ".join(names[:5]) + (f" +{len(names) - 5} more" if len(names) > 5 else ""))
+        return "<br>".join(rows)
+
+    def hoverEnterEvent(self, event):
+        self.highlight = True
+        self.setToolTip(self.tooltip_html())
+        sc = self.scene()
+        if sc is not None and hasattr(sc, "dim_except"):
+            sc.dim_except([w for _o, w in self.linked()])
+        self.update()
+
+    def hoverLeaveEvent(self, event):
+        self.highlight = False
+        sc = self.scene()
+        if sc is not None and hasattr(sc, "undim"):
+            sc.undim()
+        self.update()
+
+    def mousePressEvent(self, event):
+        event.accept()  # needed to receive the double click
+
+    def mouseDoubleClickEvent(self, event):
+        sc = self.scene()
+        items = [self.node_item] + [o.node_item for o, _w in self.linked()]
+        sc.select_only(items)
+        event.accept()

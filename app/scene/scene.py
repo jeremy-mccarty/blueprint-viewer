@@ -20,6 +20,7 @@ class GraphScene(QGraphicsScene):
         super().__init__(parent)
         self.graph = None
         self._press = {}
+        self._wires = []
         theme.bus.changed.connect(self._on_theme)
 
     def movable_selected(self):
@@ -35,6 +36,37 @@ class GraphScene(QGraphicsScene):
         self._press = {}
         if moves:
             self.items_moved.emit(moves)
+
+    def select_only(self, items):
+        """Replace the selection in one step (single selectionChanged emit)."""
+        self.blockSignals(True)
+        self.clearSelection()
+        for it in items:
+            it.setSelected(True)
+        self.blockSignals(False)
+        self.selectionChanged.emit()
+
+    def dim_except(self, keep):
+        """Fade every other wire while a wire/pin is hovered."""
+        keep = set(map(id, keep))
+        for w in self._wires:
+            w.setOpacity(1.0 if id(w) in keep else 0.35)
+
+    def undim(self):
+        for w in self._wires:
+            w.setOpacity(1.0)
+
+    def connected_component(self, item):
+        """All NodeItems reachable through wires from item (upstream + downstream)."""
+        seen, stack = {item}, [item]
+        while stack:
+            cur = stack.pop()
+            for pi in cur.pin_items.values():
+                for other, _w in pi.linked():
+                    if other.node_item not in seen:
+                        seen.add(other.node_item)
+                        stack.append(other.node_item)
+        return seen
 
     def has_graph(self) -> bool:
         return bool(self.graph and self.graph.nodes)
@@ -70,6 +102,7 @@ class GraphScene(QGraphicsScene):
 
     def load_graph(self, graph):
         self.clear()
+        self._wires = []
         self.graph = graph
         items = {}
         for node in graph.nodes:
@@ -83,7 +116,9 @@ class GraphScene(QGraphicsScene):
             src = items[e.src_node.name].pin_items.get(id(e.src_pin))
             dst = items[e.dst_node.name].pin_items.get(id(e.dst_pin))
             if src and dst:
-                self.addItem(WireItem(src, dst))
+                wire = WireItem(src, dst)
+                self.addItem(wire)
+                self._wires.append(wire)
 
     def render_png(self, path, scale=2, margin=40):
         src = self.itemsBoundingRect().adjusted(-margin, -margin, margin, margin)

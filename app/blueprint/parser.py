@@ -220,6 +220,9 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
             default_value_match = re.search(r'DefaultValue="((?:[^"\\]|\\.)*)"', pin_block)
             pin_category_match = re.search(r'PinType\.PinCategory="([^"]+)"', pin_block)
             hidden_match = re.search(r'bHidden=(True|False)', pin_block)
+            sub_obj = re.search(r"PinType\.PinSubCategoryObject=[^,)]*?(\w+)'?\"?(?:,|$)", pin_block)
+            sub_cat = re.search(r'PinType\.PinSubCategory="([^"]*)"', pin_block)
+            subtype = (sub_obj.group(1) if sub_obj else "") or (sub_cat.group(1) if sub_cat else "")
 
             # Material node pin direction inference
             if is_material_node:
@@ -241,6 +244,7 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
                 category=pin_category_match.group(1) if pin_category_match else "",
                 default_value=default_value_match.group(1) if default_value_match else "",
                 hidden=(hidden_match.group(1) == "True") if hidden_match else False,
+                subtype=subtype,
                 pending_links=[]
             )
 

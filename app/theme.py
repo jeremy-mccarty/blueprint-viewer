@@ -167,8 +167,9 @@ QScrollBar::handle:hover {{ background: {g('text.dim')}; }}
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; border: none; width: 0; height: 0; }}
 QToolButton[tabclose="true"] {{ color: {g('text.dim')}; border: none; padding: 0 4px; background: transparent; }}
 QToolButton[tabclose="true"]:hover, QToolButton[tabclose="true"]:pressed {{ color: #E05050; background: transparent; }}
-QToolTip {{ background: {g('panel.bg')}; color: {g('panel.fg')}; border: 1px solid {g('panel.border')}; }}
+QToolTip {{ background: {g('panel.bg')}; color: {g('panel.fg')}; border: 1px solid {g('tab.accent')}; padding: 4px 6px; font-size: {max(8, int(g('font.size')) - 1)}pt; }}
 QLabel[crumb="true"] {{ font-size: {int(g('font.size')) + 3}pt; }}
 QGraphicsView {{ border: none; }}
 QRubberBand {{ border: 1px solid {g('tab.accent')}; background: transparent; }}
 """
+
