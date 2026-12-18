@@ -40,7 +40,7 @@ class NodeItem(QGraphicsObject):
         painter.drawRoundedRect(QRectF(1, 1, w - 2, hh), radius - 1, radius - 1)
         font = layout.node_font()
         painter.setFont(font)
-        painter.setPen(t.color("node.text"))
+        painter.setPen(t.color("header.text"))
         bold = QFont(font)
         bold.setBold(True)
         painter.setFont(bold)

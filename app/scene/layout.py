@@ -64,7 +64,10 @@ def metrics():
 
 def node_font() -> QFont:
     t = theme.current()
-    return QFont(t.get("node.font"), int(t.get("node.font_size")))
+    f = QFont()
+    f.setFamilies(theme.families(t.get("node.font")))
+    f.setPointSizeF(float(t.get("node.font_size")))
+    return f
 
 
 def node_size(node, font: QFont | None = None, header_h=None, row_h=None):

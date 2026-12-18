@@ -17,7 +17,7 @@ BASE = {
     "node.body": "#444444", "node.border": "#aaaaaa", "node.border_selected": "#ffffff",
     "node.text": "#ffffff", "node.text_dim": "#999999", "node.radius": 6,
     "node.header_h": 24, "node.row_h": 18, "node.font": "Sans Serif", "node.font_size": 9,
-    "node.shadow": "#80000000",
+    "node.shadow": "#80000000", "header.text": "#ffffff",
     "header.event": "#3C1E1E", "header.function": "#1E3C5C", "header.pure": "#1E4A2E",
     "header.variable": "#1E3C1E", "header.macro": "#3C1E3C", "header.flow": "#4A4A4A",
     "header.material": "#2E4A3C", "header.default": "#2A2A2A",
@@ -92,16 +92,22 @@ def current_id() -> str:
     return next(k for k, v in themes().items() if v is current())
 
 
+def families(spec) -> list:
+    return [f.strip() for f in str(spec).split(",") if f.strip()]
+
+
 def build_qss(t: Theme) -> str:
     g = t.get
+    ui = ", ".join(f'"{f}"' for f in families(g("font.ui")))
+    mono = ", ".join(f'"{f}"' for f in families(g("font.mono")))
     return f"""
 QMainWindow, QDialog {{ background: {g('window.bg')}; }}
-QWidget {{ color: {g('panel.fg')}; font-family: "{g('font.ui')}"; font-size: {g('font.size')}pt; }}
+QWidget {{ color: {g('panel.fg')}; font-family: {ui}; font-size: {g('font.size')}pt; }}
 QDockWidget, QMenuBar, QMenu, QToolBar, QStatusBar {{ background: {g('panel.bg')}; color: {g('panel.fg')}; }}
 QDockWidget::title {{ background: {g('panel.bg')}; padding: 4px; border-bottom: 1px solid {g('panel.border')}; }}
 QMenu::item:selected, QMenuBar::item:selected {{ background: {g('accent')}; color: {g('accent.fg')}; }}
 QPlainTextEdit, QLineEdit, QComboBox {{ background: {g('input.bg')}; color: {g('input.fg')};
-  border: 1px solid {g('panel.border')}; font-family: "{g('font.mono')}"; selection-background-color: {g('accent')}; }}
+  border: 1px solid {g('panel.border')}; font-family: {mono}; selection-background-color: {g('accent')}; }}
 QPushButton {{ background: {g('panel.bg')}; border: 1px solid {g('panel.border')}; padding: 4px 10px; }}
 QPushButton:hover {{ background: {g('accent')}; color: {g('accent.fg')}; }}
 QGraphicsView {{ border: none; }}

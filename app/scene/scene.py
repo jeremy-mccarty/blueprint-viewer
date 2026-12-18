@@ -13,7 +13,13 @@ class GraphScene(QGraphicsScene):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.graph = None
-        theme.bus.changed.connect(lambda _t: self.update())
+        theme.bus.changed.connect(self._on_theme)
+
+    def _on_theme(self, _t):
+        for item in self.items():
+            if isinstance(item, WireItem):
+                item.update_path()  # re-reads pen from the theme
+        self.update()
 
     def drawBackground(self, painter, rect):
         t = theme.current()

@@ -51,6 +51,7 @@
   "pin.byte": "#006B5C",
   "pin.default": "#00CCFF",
   "wire.width": 2,
-  "wire.exec_width": 3
+  "wire.exec_width": 3,
+  "header.text": "#ffffff"
  }
 }
