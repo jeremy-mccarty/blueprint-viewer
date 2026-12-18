@@ -1,0 +1,31 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0" ExportPath="/Script/BlueprintGraph.K2Node_Event'/Game/BP.BP:EventGraph.K2Node_Event_0'"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'",MemberName="ReceiveBeginPlay")
+   bOverrideFunction=True
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=AAAA0001,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,LinkedTo=(K2Node_CallFunction_0 BBBB0001),PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0" ExportPath="/Script/BlueprintGraph.K2Node_CallFunction'/Game/BP.BP:EventGraph.K2Node_CallFunction_0'"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",MemberName="PrintString")
+   NodePosX=300
+   NodePosY=0
+   CustomProperties Pin (PinId=BBBB0001,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,LinkedTo=(K2Node_Event_0 AAAA0001),PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+   CustomProperties Pin (PinId=BBBB0002,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,LinkedTo=(K2Node_IfThenElse_0 CCCC0001),PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+   CustomProperties Pin (PinId=BBBB0003,PinName="self",PinType.PinCategory="object",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,bHidden=True,PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+   CustomProperties Pin (PinId=BBBB0004,PinName="InString",PinType.PinCategory="string",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,DefaultValue="Hello",PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+   CustomProperties Pin (PinId=BBBB0005,PinName="Text",PinType.PinCategory="text",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,DefaultValue="NSLOCTEXT(\"Ns\", \"K\", \"Hi (there)\")",PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_IfThenElse Name="K2Node_IfThenElse_0" ExportPath="/Script/BlueprintGraph.K2Node_IfThenElse'/Game/BP.BP:EventGraph.K2Node_IfThenElse_0'"
+   NodePosX=600
+   NodePosY=0
+   CustomProperties Pin (PinId=CCCC0001,PinName="execute",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,LinkedTo=(K2Node_CallFunction_0 BBBB0002),PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+   CustomProperties Pin (PinId=CCCC0002,PinName="Condition",PinType.PinCategory="bool",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,DefaultValue="false",LinkedTo=(K2Node_VariableGet_0 DDDD0001),PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+   CustomProperties Pin (PinId=CCCC0003,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+   CustomProperties Pin (PinId=CCCC0004,PinName="else",Direction="EGPD_Output",PinType.PinCategory="exec",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_VariableGet Name="K2Node_VariableGet_0" ExportPath="/Script/BlueprintGraph.K2Node_VariableGet'/Game/BP.BP:EventGraph.K2Node_VariableGet_0'"
+   VariableReference=(MemberName="bReady",bSelfContext=True)
+   NodePosX=300
+   NodePosY=-150
+   CustomProperties Pin (PinId=DDDD0001,PinName="bReady",Direction="EGPD_Output",PinType.PinCategory="bool",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,LinkedTo=(K2Node_IfThenElse_0 CCCC0002, K2Node_Ghost_9 FFFF0009),PersistentGuid=00000000000000000000000000000000,bAdvancedView=False,)
+End Object

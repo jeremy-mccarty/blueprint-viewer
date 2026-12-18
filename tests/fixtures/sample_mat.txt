@@ -1,0 +1,20 @@
+Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_0" ExportPath="/Script/UnrealEd.MaterialGraphNode'/Game/M.M:MaterialGraph_0.MaterialGraphNode_0'"
+   Begin Object Class=/Script/Engine.MaterialExpressionConstant Name="MaterialExpressionConstant_0" ExportPath="/Script/Engine.MaterialExpressionConstant'/Game/M.M:Material_0.MaterialExpressionConstant_0'"
+   End Object
+   Begin Object Name="MaterialExpressionConstant_0" ExportPath="x"
+      R=0.5
+      MaterialExpressionEditorX=-300
+   End Object
+   MaterialExpression="/Script/Engine.MaterialExpressionConstant'MaterialExpressionConstant_0'"
+   NodePosX=-300
+   NodePosY=-20
+   CustomProperties Pin (PinId=11110001,PinName="Output",Direction="EGPD_Output",PinType.PinCategory="mask",LinkedTo=(MaterialGraphNode_1 22220001,),)
+End Object
+Begin Object Class=/Script/UnrealEd.MaterialGraphNode Name="MaterialGraphNode_1" ExportPath="x"
+   Begin Object Class=/Script/Engine.MaterialExpressionMultiply Name="MaterialExpressionMultiply_0" ExportPath="x"
+   End Object
+   NodePosX=0
+   NodePosY=10
+   CustomProperties Pin (PinId=22220001,PinName="A",PinType.PinCategory="required",LinkedTo=(MaterialGraphNode_0 11110001,),)
+   CustomProperties Pin (PinId=22220002,PinName="Output",PinType.PinCategory="mask",)
+End Object
