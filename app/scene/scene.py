@@ -5,6 +5,7 @@ from app import theme
 from PySide6.QtWidgets import QGraphicsScene
 
 from app.blueprint.links import resolve_links
+from app.scene.comment_item import CommentItem
 from app.scene.node_item import NodeItem
 from app.scene.wire_item import WireItem
 
@@ -47,6 +48,9 @@ class GraphScene(QGraphicsScene):
         self.graph = graph
         items = {}
         for node in graph.nodes:
+            if node.class_name == "Comment":
+                self.addItem(CommentItem(node))
+                continue
             item = NodeItem(node)
             self.addItem(item)
             items[node.name] = item

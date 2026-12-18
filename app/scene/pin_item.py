@@ -2,8 +2,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QPolygonF
 from PySide6.QtWidgets import QGraphicsItem
 
-from app.scene import layout
 from app import theme
+from app.scene import layout
 
 
 class PinItem(QGraphicsItem):
@@ -26,11 +26,19 @@ class PinItem(QGraphicsItem):
         return self.mapToScene(0, 0)
 
     def paint(self, painter, option, widget=None):
+        t = theme.current()
         r = layout.PIN_R
-        col = theme.current().pin_color(self.pin.category)
+        col = t.pin_color(self.pin.category)
         painter.setPen(col)
-        painter.setBrush(col if self.wires else Qt.NoBrush)
+        filled = bool(self.wires) or not int(t.get("pin.hollow"))
+        painter.setBrush(col if filled else Qt.NoBrush)
         if self.pin.category == "exec":
             painter.drawPolygon(QPolygonF([QPointF(-r, -r), QPointF(r, 0), QPointF(-r, r)]))
+            return
+        shape, d = t.get("pin.shape"), r - 1
+        if shape == "diamond":
+            painter.drawPolygon(QPolygonF([QPointF(0, -r), QPointF(r, 0), QPointF(0, r), QPointF(-r, 0)]))
+        elif shape == "square":
+            painter.drawRect(QRectF(-d, -d, 2 * d, 2 * d))
         else:
-            painter.drawEllipse(QPointF(0, 0), r - 1, r - 1)
+            painter.drawEllipse(QPointF(0, 0), d, d)

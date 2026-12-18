@@ -25,6 +25,10 @@ BASE = {
     "pin.real": "#31D843", "pin.string": "#FFB000", "pin.name": "#CC66FF", "pin.text": "#E070B0",
     "pin.object": "#00CCFF", "pin.struct": "#FFD700", "pin.vector": "#FFC107", "pin.byte": "#006B5C",
     "pin.default": "#00CCFF", "wire.width": 2, "wire.exec_width": 3,
+    # optional visuals (0 = off)
+    "header.gradient": 0, "shadow.dx": 0, "shadow.dy": 0, "shadow.blur": 0, "select.glow": 0,
+    "hover.color": "#ffffff", "pin.shape": "circle", "pin.hollow": 1, "wire.glow": 0, "wire.glow_width": 6,
+    "comment.fill": "#266EA8FF", "comment.border": "#806EA8FF", "comment.text": "#EAF2FF", "comment.title_h": 26,
 }
 
 THEMES_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).parent.parent)) / "app" / "themes"

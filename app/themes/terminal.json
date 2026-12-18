@@ -60,6 +60,18 @@
   "pin.wildcard": "#7D8A80",
   "pin.default": "#4DB8FF",
   "wire.width": 1.0,
-  "wire.exec_width": 1.5
+  "wire.exec_width": 1.5,
+  "header.gradient": 0,
+  "shadow.dx": 0,
+  "shadow.dy": 0,
+  "select.glow": 0,
+  "hover.color": "#FFFFFF",
+  "pin.shape": "square",
+  "pin.hollow": 0,
+  "wire.glow": 0,
+  "comment.fill": "#14FFD166",
+  "comment.border": "#80FFD166",
+  "comment.text": "#FFD166",
+  "comment.title_h": 16
  }
 }

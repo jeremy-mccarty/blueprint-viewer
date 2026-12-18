@@ -36,6 +36,18 @@ def _extract_pin_blocks(block: str) -> list[str]:
         start_idx = i
     return blocks
 
+def _parse_comment(block: str):
+    """Comment box: NodeComment text, position and size."""
+    name = re.search(r'Name="([^"]+)"', block)
+    if not name:
+        return None
+    num = lambda key: int(m.group(1)) if (m := re.search(key + r'=(-?\d+)', block)) else 0
+    text = re.search(r'NodeComment="((?:[^"\\]|\\.)*)"', block)
+    return Node(name=name.group(1), display_name=text.group(1).replace('\\"', '"') if text else "Comment",
+                class_name="Comment", x=num("NodePosX"), y=num("NodePosY"),
+                width=num("NodeWidth") or 400, height=num("NodeHeight") or 200)
+
+
 def parse_blueprint_text(text: str) -> BlueprintGraph:
     graph = BlueprintGraph()
     # Split only top-level Begin Object blocks
@@ -66,6 +78,11 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
         # Accept BlueprintGraph nodes and Material nodes
         is_blueprint_node = "Class=/Script/BlueprintGraph.K2Node" in block
         is_material_node = re.search(r'Class=/Script/UnrealEd\.MaterialGraphNode', block) is not None
+        if re.search(r'Class=/Script/\w+\.(EdGraphNode_Comment|K2Node_Comment)\b', block):
+            node = _parse_comment(block)
+            if node:
+                graph.nodes.append(node)
+            continue
         if not (is_blueprint_node or is_material_node):
             continue
 

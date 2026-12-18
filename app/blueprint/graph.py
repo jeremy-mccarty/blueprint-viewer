@@ -22,6 +22,7 @@ class Node:
     y: int = 0
     pins: List[Pin] = field(default_factory=list)
     width: int = 120
+    height: int = 0               # only set for comment boxes
 
 @dataclass
 class BlueprintGraph:

@@ -52,6 +52,10 @@
   "pin.default": "#00CCFF",
   "wire.width": 2,
   "wire.exec_width": 3,
-  "header.text": "#ffffff"
+  "header.text": "#ffffff",
+  "header.gradient": 1,
+  "shadow.dx": 2,
+  "shadow.dy": 3,
+  "shadow.blur": 6
  }
 }
