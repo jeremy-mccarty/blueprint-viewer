@@ -98,6 +98,8 @@ class NodeItem(QGraphicsObject):
         radius = float(t.get("node.radius"))
         painter.setRenderHint(painter.RenderHint.Antialiasing)
         body = QRectF(0, 0, w, h)
+        if layout.is_knot(self.node):
+            return self._paint_knot(painter, t, body)
         if layout.is_pill(self.node):
             return self._paint_pill(painter, t, body)
         self._paint_shadow(painter, t, body, radius)
@@ -185,6 +187,16 @@ class NodeItem(QGraphicsObject):
             painter.setFont(f)
             painter.setPen(col)
             painter.drawText(QRectF(cx - 6, cy - 8, 12, 16), Qt.AlignCenter, "f")
+
+    def _paint_knot(self, painter, t, body):
+        cat = "wildcard"
+        for pi in self.pin_items.values():
+            for other, _w in pi.linked():
+                cat = other.pin.category
+        col = t.pin_color(cat)
+        painter.setBrush(col)
+        painter.setPen(QPen(t.color("node.border_selected"), 2.0) if self.isSelected() else Qt.NoPen)
+        painter.drawEllipse(body.center(), 5, 5)
 
     def _paint_pill(self, painter, t, body):
         pin = layout.outputs(self.node)[0]

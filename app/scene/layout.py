@@ -17,6 +17,8 @@ TITLE_H = 18
 
 def node_kind(node) -> str:
     c = node.class_name or ""
+    if "Knot" in c:
+        return "knot"
     if c.startswith("MaterialExpression") or c == "MaterialGraphNode":
         return "material"
     if "MakeStruct" in c or "BreakStruct" in c or (node.display_name or "").startswith(("Make", "Break")):
@@ -102,12 +104,19 @@ def kind_icon(node):
     return k if k in ("event", "function", "macro", "struct") else None
 
 
+KNOT_SIZE = 14
+
+
+def is_knot(node) -> bool:
+    return "Knot" in (node.class_name or "")
+
+
 def is_pill(node) -> bool:
     return "VariableGet" in (node.class_name or "") and len(outputs(node)) == 1 and not inputs(node)
 
 
 def header_height(node) -> int:
-    if is_pill(node):
+    if is_pill(node) or is_knot(node):
         return 0
     return metrics()[0] + (SUBTITLE_H if node.subtitle else 0)
 
@@ -132,6 +141,8 @@ def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     header_h = header_height(node) if header_h is None else header_h
     row_h = mr if row_h is None else row_h
     font = font or node_font()
+    if is_knot(node):
+        return float(KNOT_SIZE), float(KNOT_SIZE)
     if is_pill(node):
         return text_width(outputs(node)[0].name, font) + 2 * PAD + 2 * PIN_R + 14, row_h + 8
     ins, outs = inputs(node), outputs(node)

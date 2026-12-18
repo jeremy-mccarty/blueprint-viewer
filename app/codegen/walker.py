@@ -59,6 +59,9 @@ class _Walker:
         src, spin = e.src_node, e.src_pin
         self.touched.append(src.name)
         cls = src.class_name
+        if "Knot" in cls:  # reroute: pass the value through
+            kin = next((p for p in src.pins if p.direction != "EGPD_Output"), None)
+            return self.expr(src, kin, depth + 1) if kin else self.literal(pin)
         if "VariableGet" in cls:
             return ("var", spin.name)
         ins = self.data_ins(src)
@@ -103,6 +106,10 @@ class _Walker:
             count += 1
             cls, outs = node.class_name, self.exec_outs(node)
             cont = None
+            if "Knot" in cls:  # reroute: no statement, keep following the chain
+                kout = next((p for p in node.pins if p.direction == "EGPD_Output"), None)
+                node = self.next_node(node, kout) if kout else None
+                continue
             if "IfThenElse" in cls:
                 cond = next((p for p in self.data_ins(node) if p.name.lower() == "condition"), None)
                 bodies = [self.chain(self.next_node(node, p), path, count) for p in outs[:2]]

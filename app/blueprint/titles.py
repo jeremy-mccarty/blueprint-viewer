@@ -13,6 +13,8 @@ def split_camel(s: str) -> str:
 
 
 def node_title(node) -> str:
+    if "Knot" in (node.class_name or ""):
+        return "Reroute"
     base = node.display_name or node.name or ""
     if base.startswith("K2Node_"):
         base = base[7:]

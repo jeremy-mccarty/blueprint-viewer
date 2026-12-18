@@ -263,4 +263,28 @@ def parse_blueprint_text(text: str) -> BlueprintGraph:
 
         graph.nodes.append(node)
 
+    _resolve_knot_types(graph)
     return graph
+
+
+def _resolve_knot_types(graph):
+    """Reroute pins are wildcards in the file; they take the type of whatever they connect to."""
+    knots = [n for n in graph.nodes if "Knot" in (n.class_name or "")]
+    if not knots:
+        return
+    from app.blueprint.links import resolve_links  # local import: links imports graph only
+    edges = resolve_links(graph)
+    for _ in range(len(knots) + 1):  # knot chains: propagate until stable
+        changed = False
+        for k in knots:
+            cat = ""
+            for e in edges:
+                for mine, other in ((e.src_node, e.dst_pin), (e.dst_node, e.src_pin)):
+                    if mine is k and other.category not in ("", "wildcard"):
+                        cat = other.category
+            if cat:
+                for p in k.pins:
+                    if p.category != cat:
+                        p.category, changed = cat, True
+        if not changed:
+            break

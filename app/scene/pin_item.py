@@ -23,6 +23,10 @@ class PinItem(QGraphicsItem):
         cy = node_item.size[1] / 2 if layout.is_pill(node_item.node) else hh + layout.PAD + row * rh + rh / 2
         if layout.is_pill(node_item.node):
             cx = w - r - 4
+        if layout.is_knot(node_item.node):  # both pins sit at the dot centre; the dot itself is the node
+            cx, cy = node_item.size[0] / 2, node_item.size[1] / 2
+            self.setAcceptedMouseButtons(Qt.NoButton)
+            self.setAcceptHoverEvents(False)
         self.setPos(cx, cy)
         self._rect = QRectF(-r - 2, -r - 2, 2 * r + 4, 2 * r + 4)
 
@@ -33,6 +37,8 @@ class PinItem(QGraphicsItem):
         return self.mapToScene(0, 0)
 
     def paint(self, painter, option, widget=None):
+        if layout.is_knot(self.node_item.node):
+            return
         t = theme.current()
         r = layout.PIN_R
         col = t.pin_color(self.pin.category)
