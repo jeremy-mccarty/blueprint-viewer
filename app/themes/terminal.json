@@ -78,6 +78,7 @@
   "tab.accent": "#FFD166",
   "panel.alt": "#0F1511",
   "header.struct": "#4FE0C8",
-  "node.subtitle": "#1C2A22"
+  "node.subtitle": "#1C2A22",
+  "pin.inset": 6
  }
 }

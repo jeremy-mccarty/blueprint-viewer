@@ -37,12 +37,21 @@ def visible_pins(node):
     return [p for p in node.pins if not p.hidden]
 
 
+def _exec_first(pins):
+    return sorted(pins, key=lambda p: p.category != "exec")  # stable: exec rows sit right under the header
+
+
 def inputs(node):
-    return [p for p in visible_pins(node) if p.direction != "EGPD_Output"]
+    return _exec_first([p for p in visible_pins(node) if p.direction != "EGPD_Output"])
 
 
 def outputs(node):
-    return [p for p in visible_pins(node) if p.direction == "EGPD_Output"]
+    return _exec_first([p for p in visible_pins(node) if p.direction == "EGPD_Output"])
+
+
+def pin_inset() -> int:
+    """Distance from the body edge to the pin glyph centre (glyphs sit inside the body, like UE)."""
+    return int(theme.current().get("pin.inset"))
 
 
 def pin_slot(node, pin):
@@ -116,6 +125,6 @@ def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     bold.setBold(True)
     icon_w = 0 if kind_icon(node) is None else ICON_W
     title = icon_w + max(text_width(node_title(node), bold), text_width(node.subtitle, font) * 0.9) + 2 * PAD + 6
-    w = max(MIN_W, title, lw + rw + 4 * PAD + 2 * PIN_R + 12)
+    w = max(MIN_W, title, lw + rw + 2 * pin_inset() + 2 * (PIN_R + 6) + 12)
     h = header_h + rows * row_h + 2 * PAD
     return w, h

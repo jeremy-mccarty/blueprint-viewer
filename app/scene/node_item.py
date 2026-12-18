@@ -155,21 +155,22 @@ class NodeItem(QGraphicsObject):
                              Qt.AlignVCenter | Qt.AlignLeft, self.node.subtitle)
             painter.setFont(font)
         painter.setFont(font)
+        inset = layout.pin_inset()
         for pi in self.pin_items.values():
             pin = pi.pin
             text = layout.pin_label(pin)
             y = pi.pos().y() - rh / 2
             if pi.side == "left":
                 painter.setPen(t.color("node.text"))
-                painter.drawText(QRectF(layout.PIN_R + 6, y, w, rh), Qt.AlignVCenter | Qt.AlignLeft, text)
+                painter.drawText(QRectF(inset + layout.PIN_R + 6, y, w, rh), Qt.AlignVCenter | Qt.AlignLeft, text)
                 if not pi.wires and pin.category != "exec" and pin.default_value:
-                    x = layout.PIN_R + 10 + layout.text_width(text, font)
+                    x = inset + layout.PIN_R + 10 + layout.text_width(text, font)
                     painter.setPen(t.color("node.text_dim"))
                     painter.drawText(QRectF(x, y, w - x, rh), Qt.AlignVCenter | Qt.AlignLeft,
                                      pin.default_value)
             else:
                 painter.setPen(t.color("node.text"))
-                painter.drawText(QRectF(0, y, w - layout.PIN_R - 6, rh), Qt.AlignVCenter | Qt.AlignRight, text)
+                painter.drawText(QRectF(0, y, w - inset - layout.PIN_R - 6, rh), Qt.AlignVCenter | Qt.AlignRight, text)
 
     def _paint_icon(self, painter, icon, cx, cy, t):
         col = t.color("header.text")

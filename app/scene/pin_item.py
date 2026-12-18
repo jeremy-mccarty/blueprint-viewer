@@ -17,7 +17,8 @@ class PinItem(QGraphicsItem):
         self.setCursor(Qt.PointingHandCursor)
         r = layout.PIN_R
         w = node_item.size[0]
-        cx = 0 if side == "left" else w
+        inset = layout.pin_inset()
+        cx = inset if side == "left" else w - inset
         hh, rh = layout.header_height(node_item.node), layout.metrics()[1]
         cy = node_item.size[1] / 2 if layout.is_pill(node_item.node) else hh + layout.PAD + row * rh + rh / 2
         if layout.is_pill(node_item.node):

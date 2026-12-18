@@ -57,6 +57,7 @@
   "shadow.dx": 2,
   "shadow.dy": 3,
   "shadow.blur": 6,
-  "header.struct": "#1E6C70"
+  "header.struct": "#1E6C70",
+  "pin.inset": 12
  }
 }

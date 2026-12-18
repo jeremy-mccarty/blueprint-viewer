@@ -29,7 +29,7 @@ BASE = {
     "pin.interface": "#EEFFC7", "pin.delegate": "#FF3838", "pin.material": "#FFFFFF", "pin.wildcard": "#808080",
     "pin.glow": 0, "canvas.watermark": 0, "grid.axis": "", "header.horizontal": 0, "node.comment_bubble": "#C8D8D8D8",
     "node.subtitle": "#B0B0B0", "overlay.text": "#14FFFFFF",
-    "hover": "#3A3A3A", "primary": "#0F6FDA", "panel.alt": "#2A2A2A", "tab.accent": "#0A84FF",
+    "pin.inset": 12, "hover": "#3A3A3A", "primary": "#0F6FDA", "panel.alt": "#2A2A2A", "tab.accent": "#0A84FF",
     # optional visuals (0 = off)
     "header.gradient": 0, "shadow.dx": 0, "shadow.dy": 0, "shadow.blur": 0, "select.glow": 0,
     "hover.color": "#ffffff", "pin.shape": "circle", "pin.hollow": 1, "wire.glow": 0, "wire.glow_width": 6,

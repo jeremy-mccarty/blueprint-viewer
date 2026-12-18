@@ -83,6 +83,7 @@
   "hover": "#3A3A3A",
   "primary": "#0F6FDA",
   "tab.accent": "#0A84FF",
-  "header.struct": "#1F6B63"
+  "header.struct": "#1F6B63",
+  "pin.inset": 12
  }
 }
