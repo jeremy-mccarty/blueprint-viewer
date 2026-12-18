@@ -18,6 +18,8 @@ class GraphView(QGraphicsView):
         self.setRenderHint(QPainter.Antialiasing)
         self.setDragMode(QGraphicsView.RubberBandDrag)
         self.setAcceptDrops(True)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # pan by drag/Space/middle; no bars like UE
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self._panning, self._space, self._pan_pos, self._shift_keep = False, False, None, []
         self._drag_over = False
         self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
@@ -116,7 +118,9 @@ class GraphView(QGraphicsView):
         rect = self.scene().itemsBoundingRect()
         if rect.isEmpty():
             return
-        self.fitInView(rect.adjusted(-40, -40, 40, 40), Qt.KeepAspectRatio)
+        self.fitInView(rect, Qt.KeepAspectRatio)
+        pad = 40 / max(self.transform().m11(), 1e-6)  # 40 screen px of padding on every side
+        self.fitInView(rect.adjusted(-pad, -pad, pad, pad), Qt.KeepAspectRatio)
         self.zoom = self.transform().m11()
         self.zoom_changed.emit(self.zoom)
 
