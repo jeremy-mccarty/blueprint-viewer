@@ -24,6 +24,10 @@ class LayoutResult:
 
 def default_pin_y(node, pin):
     """Pin centre relative to node top, matching the renderer's default metrics."""
+    vis = [p for p in node.pins if not p.hidden]
+    if "VariableGet" in (node.class_name or "") and sum(p.direction == "EGPD_Output" for p in vis) == 1 \
+            and sum(p.direction != "EGPD_Output" for p in vis) <= 1:
+        return 14.0  # getter pill: single row centred in a 28px pill
     out = pin.direction == "EGPD_Output"
     same = sorted((p for p in node.pins if not p.hidden and (p.direction == "EGPD_Output") == out),
                   key=lambda p: p.category != "exec")  # exec rows first, like the renderer

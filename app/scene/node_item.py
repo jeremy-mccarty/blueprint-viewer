@@ -201,18 +201,21 @@ class NodeItem(QGraphicsObject):
     def _paint_pill(self, painter, t, body):
         pin = layout.outputs(self.node)[0]
         col = t.pin_color(pin.category)
-        fill = QColor(col)
-        fill.setAlpha(55)
-        painter.setPen(QPen(t.color("node.border_selected") if self.isSelected() else col.darker(150), 1.2))
-        painter.setBrush(QColor(t.color("node.body")))
-        painter.drawRoundedRect(body, body.height() / 2, body.height() / 2)
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(fill)
-        painter.drawRoundedRect(body, body.height() / 2, body.height() / 2)
+        r = body.height() / 2
+        self._paint_shadow(painter, t, body, r)
+        painter.setBrush(QColor(22, 22, 22, 215))
+        painter.setPen(QPen(t.color("node.border_selected") if self.isSelected()
+                            else t.color("hover.color") if self.hovered else col, 2.0 if self.hot() else 1.5))
+        painter.drawRoundedRect(body, r, r)
         painter.setFont(layout.node_font())
-        painter.setPen(t.color("node.text"))
-        painter.drawText(QRectF(layout.PAD + 4, 0, body.width() - 2 * layout.PAD - 2 * layout.PIN_R - 8, body.height()),
-                         Qt.AlignVCenter | Qt.AlignLeft, pin.name)
+        painter.setPen(QColor("white"))
+        w = body.width()
+        edge = layout.PILL_INSET + layout.PIN_R + 6
+        tgt = layout.pill_target(self.node)
+        if tgt is not None:
+            painter.drawText(QRectF(edge, 0, w, body.height()), Qt.AlignVCenter | Qt.AlignLeft,
+                             "Target" if tgt.name.lower() in ("self", "target") else tgt.name)
+        painter.drawText(QRectF(0, 0, w - edge, body.height()), Qt.AlignVCenter | Qt.AlignRight, pin.name)
 
     def _paint_bubble(self, painter, t):
         small = QFont(layout.node_font())

@@ -111,8 +111,18 @@ def is_knot(node) -> bool:
     return "Knot" in (node.class_name or "")
 
 
+PILL_H = 28
+PILL_INSET = 15  # glyph centre from the pill's rounded end
+
+
 def is_pill(node) -> bool:
-    return "VariableGet" in (node.class_name or "") and len(outputs(node)) == 1 and not inputs(node)
+    """Pure variable getters: compact pill, optional Target input on the left."""
+    return "VariableGet" in (node.class_name or "") and len(outputs(node)) == 1 and len(inputs(node)) <= 1
+
+
+def pill_target(node):
+    ins = inputs(node)
+    return ins[0] if ins else None
 
 
 def header_height(node) -> int:
@@ -144,7 +154,12 @@ def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     if is_knot(node):
         return float(KNOT_SIZE), float(KNOT_SIZE)
     if is_pill(node):
-        return text_width(outputs(node)[0].name, font) + 2 * PAD + 2 * PIN_R + 14, row_h + 8
+        f = node_font()
+        w = text_width(outputs(node)[0].name, f) + 2 * PILL_INSET + 2 * PIN_R * 0 + 24
+        tgt = pill_target(node)
+        if tgt is not None:
+            w += text_width("Target" if tgt.name.lower() in ("self", "target") else tgt.name, f) + 28
+        return max(w, 80.0), float(PILL_H)
     ins, outs = inputs(node), outputs(node)
     rows = max(len(ins), len(outs))
     lw = max([text_width(pin_label(p), font) + (text_width(p.default_value, font) + 6 if p.default_value and p.category != "exec" else 0)

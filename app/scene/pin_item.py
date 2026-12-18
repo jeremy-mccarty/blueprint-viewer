@@ -22,7 +22,7 @@ class PinItem(QGraphicsItem):
         hh, rh = layout.header_height(node_item.node), layout.metrics()[1]
         cy = node_item.size[1] / 2 if layout.is_pill(node_item.node) else hh + layout.PAD + row * rh + rh / 2
         if layout.is_pill(node_item.node):
-            cx = w - r - 4
+            cx = layout.PILL_INSET if side == "left" else w - layout.PILL_INSET
         if layout.is_knot(node_item.node):  # both pins sit at the dot centre; the dot itself is the node
             cx, cy = node_item.size[0] / 2, node_item.size[1] / 2
             self.setAcceptedMouseButtons(Qt.NoButton)
