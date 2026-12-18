@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (QDockWidget, QFileDialog, QHBoxLayout, QMainWindo
 
 from app import theme
 from app.blueprint.parser import parse_blueprint_text
+from app.ui.code_panel import CodePanel
 from app.scene.scene import GraphScene
 from app.scene.view import GraphView
 
@@ -34,6 +35,8 @@ class MainWindow(QMainWindow):
         self.input_dock = QDockWidget("Blueprint text", self)
         self.input_dock.setWidget(box)
         self.addDockWidget(Qt.LeftDockWidgetArea, self.input_dock)
+        self.code_panel = CodePanel(self)
+        self.addDockWidget(Qt.RightDockWidgetArea, self.code_panel)
 
         self.settings = QSettings("blueprint-viewer", "app")
         saved = self.settings.value("theme", "")
@@ -50,6 +53,8 @@ class MainWindow(QMainWindow):
         menu.addAction(quit_)
 
         view_menu = self.menuBar().addMenu("&View")
+        for dock in (self.input_dock, self.code_panel):
+            view_menu.addAction(dock.toggleViewAction())
         theme_menu = view_menu.addMenu("Theme")
         group = QActionGroup(self)
         for tid, th in theme.themes().items():
@@ -70,6 +75,7 @@ class MainWindow(QMainWindow):
         graph = parse_blueprint_text(self.text.toPlainText())
         self.scene.load_graph(graph)
         self.graph = graph
+        self.code_panel.set_graph(graph)
 
     def paste_and_render(self):
         self.text.setPlainText(QGuiApplication.clipboard().text())
