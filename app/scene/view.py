@@ -118,9 +118,15 @@ class GraphView(QGraphicsView):
         rect = self.scene().itemsBoundingRect()
         if rect.isEmpty():
             return
-        self.fitInView(rect, Qt.KeepAspectRatio)
-        pad = 40 / max(self.transform().m11(), 1e-6)  # 40 screen px of padding on every side
-        self.fitInView(rect.adjusted(-pad, -pad, pad, pad), Qt.KeepAspectRatio)
+        pad = 40  # screen px on every side
+        vp = self.viewport().rect()
+        sc = min((vp.width() - 2 * pad) / max(rect.width(), 1), (vp.height() - 2 * pad) / max(rect.height(), 1))
+        sc = max(0.05, min(sc, 4.0))
+        m = max(rect.width(), rect.height(), 2000)
+        self.scene().setSceneRect(rect.adjusted(-m, -m, m, m))  # room to centre with padding, no clamping
+        self.resetTransform()
+        self.scale(sc, sc)
+        self.centerOn(rect.center())
         self.zoom = self.transform().m11()
         self.zoom_changed.emit(self.zoom)
 
