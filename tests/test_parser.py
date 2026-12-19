@@ -113,7 +113,6 @@ def test_operator_names():
     assert parse_blueprint_text(t).nodes[0].display_name == ">"
 
 
-import pytest
 
 
 def test_material_inner_class_and_clean_name(mat_text):

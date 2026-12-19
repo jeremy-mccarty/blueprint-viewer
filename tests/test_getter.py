@@ -63,7 +63,6 @@ def test_target_getter_has_input_and_output(win):
 
 
 def test_name_not_clipped(win):
-    from PySide6.QtGui import QFontMetricsF
     for n in ("K2Node_VariableGet_0", "K2Node_VariableGet_1"):
         it = item(win, n)
         name = layout.outputs(it.node)[0].name

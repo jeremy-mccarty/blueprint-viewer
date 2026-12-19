@@ -1,6 +1,5 @@
 from fx import FIX, bp_text  # noqa: F401
 import pytest
-from PySide6.QtGui import QFontMetricsF
 from app import theme
 from app.blueprint.parser import parse_blueprint_text
 from app.blueprint.titles import node_title

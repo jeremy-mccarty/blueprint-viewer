@@ -21,7 +21,6 @@ class GraphScene(QGraphicsScene):
         self.graph = None
         self._press = {}
         self._wires = []
-        theme.bus.changed.connect(self._on_theme)
 
     def movable_selected(self):
         return [i for i in self.selectedItems() if i.flags() & i.GraphicsItemFlag.ItemIsMovable]
@@ -70,12 +69,6 @@ class GraphScene(QGraphicsScene):
 
     def has_graph(self) -> bool:
         return bool(self.graph and self.graph.nodes)
-
-    def _on_theme(self, _t):
-        for item in self.items():
-            if isinstance(item, WireItem):
-                item.update_path()  # re-reads pen from the theme
-        self.update()
 
     def drawBackground(self, painter, rect):
         t = theme.current()

@@ -88,20 +88,6 @@ def test_missing_key_raises():
         theme.Theme("x", {}).color("canvas.bg")
 
 
-def test_set_theme_emits_and_switches(qtbot):
-    names = list(theme.themes())
-    target = names[-1]
-    with qtbot.waitSignal(theme.bus.changed, timeout=1000) as sig:
-        theme.set_theme(target)
-    assert sig.args[0] is theme.themes()[target]
-    assert theme.current_id() == target
-
-
-def test_set_unknown_theme_raises():
-    with pytest.raises(KeyError):
-        theme.set_theme("does_not_exist")
-
-
 def test_build_qss_uses_tokens():
     t = theme.themes()[next(iter(theme.themes()))]
     q = theme.build_qss(t)
@@ -120,7 +106,6 @@ def _render(scene):
 
 @pytest.mark.parametrize("f", FILES, ids=lambda f: f.stem)
 def test_scene_render_is_non_uniform_and_themed(qtbot, bp_text, f):
-    theme.set_theme(f.stem)
     s = GraphScene()
     s.load_graph(parse_blueprint_text(bp_text))
     img = QImage(400, 300, QImage.Format_ARGB32)
@@ -135,21 +120,6 @@ def test_scene_render_is_non_uniform_and_themed(qtbot, bp_text, f):
     # background pixel is canvas.bg or a grid line colour of the theme
     t = theme.current()
     assert bg.name() in {t.color(k).name() for k in ("canvas.bg", "grid.minor", "grid.major")}
-
-
-def test_background_differs_between_themes(qtbot):
-    ids = [f.stem for f in FILES]
-    if len(ids) < 2:
-        pytest.skip("single theme")
-    s = GraphScene()
-    seen = set()
-    for i in ids:
-        theme.set_theme(i)
-        seen.add(_render(s).pixelColor(1, 1).name() + str(theme.current().color("canvas.bg").name()))
-    bgs = {theme.themes()[i].color("canvas.bg").name() for i in ids}
-    if len(bgs) > 1:
-        assert len(seen) > 1
-
 
 
 @pytest.mark.parametrize("f", FILES, ids=lambda f: f.stem)

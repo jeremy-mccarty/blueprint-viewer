@@ -1,6 +1,5 @@
 from fx import FIX, bp_text  # noqa: F401
 import math
-import re
 import time
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
@@ -237,7 +236,6 @@ def test_hover_and_tooltips_all_themes(qtbot, bp_text, tid):
     msgs = []
     old = qInstallMessageHandler(lambda t, c, m: msgs.append(m))
     try:
-        theme.set_theme(tid)
         w = make(qtbot, bp_text)
         x = wire_between(w, "K2Node_Event_0", "K2Node_CallFunction_0")
         x.hoverEnterEvent(None); w.grab(); x.hoverLeaveEvent(None)

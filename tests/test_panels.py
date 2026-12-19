@@ -1,7 +1,5 @@
 from fx import bp_text, FIX  # noqa: F401
 import pytest
-from PySide6.QtWidgets import QApplication
-from app.blueprint.parser import parse_blueprint_text
 from app.ui.main_window import MainWindow
 
 
@@ -122,15 +120,6 @@ def test_status_updates_on_zoom(qtbot, win, bp_text):
     after = win.status_label.text()
     assert after != before
     assert f"{round(win.view.zoom * 100)}%" in after
-
-
-def test_zoom_label_level_tracks_zoom(win):
-    win.view.reset_zoom()
-    assert win.view.zoom_level() == 0
-    win.view.scale(2, 2); win.view.zoom = 2.0
-    assert win.view.zoom_level() == 4
-    win.view.zoom = 0.5
-    assert win.view.zoom_level() == -4
 
 
 def test_reset_zoom_emits_and_status(qtbot, win, bp_text):

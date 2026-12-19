@@ -1,7 +1,6 @@
 from fx import bp_text  # noqa: F401
 import pytest
 from PIL import Image
-from PySide6.QtCore import QRectF
 from app import theme
 from app.blueprint.parser import parse_blueprint_text
 from app.codegen import generate
@@ -76,7 +75,6 @@ def test_comment_survives_search_and_window(qtbot, bp_text):
 
 @pytest.mark.parametrize("tid", list(theme.themes()))
 def test_all_themes_render_with_comment_and_nodes(qtbot, bp_text, tid, tmp_path):
-    theme.set_theme(tid)
     s = GraphScene()
     s.load_graph(parse_blueprint_text(COMMENT + bp_text))
     s.setSelectionArea  # exercise selection paint

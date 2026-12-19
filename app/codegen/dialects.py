@@ -242,9 +242,6 @@ class Dialect:  # noqa: D101
         ty = self.type_fn(t)
         return f"{ty} {n}" if self.braces else f"{n}: {ty or 'any'}"
 
-    def render(self, funcs, title="", cls="AMyActor"):
-        return self.render_mapped(funcs, title=title, cls=cls)[0]
-
     def render_mapped(self, funcs, srcmap=None, title="", cls="AMyActor"):
         """-> (text, {line index: [node names]}). funcs: [(name, body) | (name, body, params)]."""
         lines = [f"{self.comment} Blueprint: {title or 'EventGraph'} -- {HEADER}"]

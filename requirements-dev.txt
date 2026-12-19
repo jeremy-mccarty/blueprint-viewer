@@ -2,3 +2,4 @@
 pytest
 pytest-qt
 pyinstaller==6.19.0
+Pillow

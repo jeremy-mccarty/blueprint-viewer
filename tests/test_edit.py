@@ -1,6 +1,6 @@
 from fx import bp_text, FIX  # noqa: F401
 import pytest
-from PySide6.QtCore import QMimeData, QPoint, QPointF, QRectF, Qt, QUrl
+from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDropEvent
 from PySide6.QtTest import QTest
 from app.ui.main_window import MainWindow

@@ -1,11 +1,10 @@
 from fx import FIX, bp_text  # noqa: F401
 import pytest
-from app.blueprint.links import resolve_links, outgoing, incoming
+from app.blueprint.links import resolve_links
 from app.blueprint.parser import parse_blueprint_text
 from app.codegen import generate
 from app.layout.auto_layout import layout_graph
 from app.scene import layout
-from app.scene.scene import GraphScene
 from app.scene.wire_item import WireItem
 from app.ui.main_window import MainWindow
 

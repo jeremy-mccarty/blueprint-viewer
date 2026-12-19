@@ -40,7 +40,6 @@ class CodePanel(QDockWidget):
         self.edit.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.edit.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
         self.highlighter = CodeHighlighter(self.edit.document(), "cpp")
-        theme.bus.changed.connect(self.apply_code_theme)
         self.apply_code_theme()
         lay.addLayout(row)
         lay.addWidget(self.edit)

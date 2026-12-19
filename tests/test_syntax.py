@@ -7,11 +7,10 @@ from PySide6.QtGui import QColor, QTextDocument
 
 from fx import FIX
 from app import theme
-from app.ui import syntax
 from app.ui.main_window import MainWindow
 from app.ui.syntax import CodeHighlighter, scan_line
 
-KEYS = [k for k in syntax.DEFAULTS]
+KEYS = [k for k in theme.BASE if k.startswith(("syntax.", "code."))]
 
 
 def kinds(line, dialect="cpp", depth=0):

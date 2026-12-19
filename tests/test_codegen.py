@@ -1,5 +1,4 @@
 from fx import bp_text, FIX  # noqa: F401
-import re
 import pytest
 from app.blueprint.graph import BlueprintGraph, Node, Pin
 from app.blueprint.parser import parse_blueprint_text

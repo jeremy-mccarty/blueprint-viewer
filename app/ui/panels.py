@@ -33,7 +33,7 @@ class DetailsPanel(QDockWidget):
         lay.addWidget(self.table)
         self.setWidget(box)
 
-    def show_node(self, node, graph=None, count=None):
+    def show_node(self, node, count=None):
         self.table.setRowCount(0)
         if count and count > 1:
             self.summary.setText(f"{count} nodes selected")
@@ -67,7 +67,7 @@ class CompilerPanel(QDockWidget):
             item.setForeground(QColor(color))
         self.list.addItem(item)
 
-    def show_results(self, graph, source_text, blocks):
+    def show_results(self, graph, blocks):
         self.list.clear()
         warnings = 0
         skipped = blocks - len(graph.nodes)

@@ -1,10 +1,8 @@
-from PySide6.QtCore import QRectF, Qt, Signal
-from PySide6.QtGui import QFont, QKeyEvent, QPainter, QPen
-
-import math
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QFont, QPainter, QPen
+from PySide6.QtWidgets import QGraphicsView
 
 from app import theme
-from PySide6.QtWidgets import QGraphicsView
 
 from app.scene.minimap import MiniMap
 
@@ -134,16 +132,10 @@ class GraphView(QGraphicsView):
         super().resizeEvent(event)
         self.minimap.place()
 
-    def zoom_level(self) -> int:
-        return round(4 * math.log2(max(self.zoom, 1e-3)))
-
     def paintEvent(self, event):
         super().paintEvent(event)
         t = theme.current()
         empty = not self.scene().has_graph()
-        mark = int(t.get("canvas.watermark"))
-        if not (mark or empty or self._drag_over):
-            return
         p = QPainter(self.viewport())
         p.setRenderHint(QPainter.TextAntialiasing)
         p.setPen(t.color("overlay.text"))
@@ -152,13 +144,12 @@ class GraphView(QGraphicsView):
         f = QFont("Roboto, Noto Sans, DejaVu Sans")
         f.setBold(True)
         f.setPixelSize(max(36, min(90, r.height() // 6)))
-        if mark or empty:
-            p.setFont(f)
-            p.drawText(r, Qt.AlignRight | Qt.AlignBottom, "BLUEPRINT")
+        p.setFont(f)
+        p.drawText(r, Qt.AlignRight | Qt.AlignBottom, "BLUEPRINT")
         f.setBold(False)
         f.setPixelSize(28)
         p.setFont(f)
-        if mark and not empty:
+        if not empty:
             p.drawText(vp.adjusted(0, 10, -16, 0), Qt.AlignRight | Qt.AlignTop, f"Zoom {round(self.zoom * 100)}%")
         if empty:
             f.setPixelSize(18)

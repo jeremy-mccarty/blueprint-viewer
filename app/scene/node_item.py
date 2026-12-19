@@ -111,20 +111,12 @@ class NodeItem(QGraphicsObject):
         painter.drawRoundedRect(body, radius, radius)
         painter.setPen(Qt.NoPen)
         head = t.header_for(self.kind)
-        if int(t.get("header.gradient")):
-            horiz = int(t.get("header.horizontal"))
-            grad = QLinearGradient(0, 0, w if horiz else 0, 0 if horiz else hh)
-            if horiz:  # UE: full color fading toward the right
-                fade = QColor(head)
-                fade.setAlpha(60)
-                grad.setColorAt(0, head)
-                grad.setColorAt(1, fade)
-            else:
-                grad.setColorAt(0, head.lighter(125))
-                grad.setColorAt(1, head)
-            painter.setBrush(grad)
-        else:
-            painter.setBrush(head)
+        grad = QLinearGradient(0, 0, w, 0)  # UE: full color fading toward the right
+        fade = QColor(head)
+        fade.setAlpha(60)
+        grad.setColorAt(0, head)
+        grad.setColorAt(1, fade)
+        painter.setBrush(grad)
         painter.drawRoundedRect(QRectF(1, 1, w - 2, hh), radius - 1, radius - 1)
         hl = t.color("node.border").lighter(150)
         hl.setAlpha(120)

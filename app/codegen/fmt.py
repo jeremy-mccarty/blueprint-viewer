@@ -116,20 +116,3 @@ def clang_format(text, brace_style="allman"):
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout if r.returncode == 0 and r.stdout.strip() else None
-
-
-def format_code(text, dialect=""):
-    """Pure, idempotent tidy: no tabs/trailing blanks, single blank lines, long calls wrapped, one final newline."""
-    out, blank = [], False
-    for raw in text.expandtabs(4).splitlines():
-        line = raw.rstrip()
-        if not line:
-            if out and not blank:
-                out.append("")
-            blank = True
-            continue
-        blank = False
-        out += wrap_line(line)
-    while out and not out[-1]:
-        out.pop()
-    return "\n".join(out) + "\n"

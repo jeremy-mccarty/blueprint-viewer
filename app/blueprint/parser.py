@@ -2,8 +2,6 @@ import re
 from app.blueprint.titles import split_camel
 from app.blueprint.graph import BlueprintGraph, Node, Pin
 
-# regular expressions for simple fields; pin blocks require balanced-paren handling
-PIN_REGEX = r"CustomProperties Pin \((.*?)\)"  # kept for backward compatibility but not used
 LINKEDTO_REGEX = r"LinkedTo=\(([^)]+)\)"
 
 
@@ -15,7 +13,6 @@ def _extract_pin_blocks(block: str) -> list[str]:
     so a naive regex will stop at the first closing parenthesis. This helper scans for
     "CustomProperties Pin (" and then collects text until the matching closing paren at the same nesting level.
     """
-    # Improved: Use explicit state tracking for balanced parentheses
     blocks = []
     start_idx = 0
     marker = "CustomProperties Pin ("

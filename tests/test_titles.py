@@ -1,7 +1,7 @@
 from fx import bp_text  # noqa: F401
 import pytest
 from PIL import Image
-from PySide6.QtGui import QFont, QFontMetricsF
+from PySide6.QtGui import QFontMetricsF
 from app.blueprint.graph import Node, Pin
 from app.blueprint.parser import parse_blueprint_text
 from app.blueprint.titles import node_title, split_camel

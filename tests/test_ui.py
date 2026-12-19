@@ -3,7 +3,6 @@ import pytest
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QGuiApplication
 from app.codegen import generate
-from app.scene.node_item import NodeItem
 from app.ui.main_window import MainWindow
 from app.ui.code_panel import CodePanel
 

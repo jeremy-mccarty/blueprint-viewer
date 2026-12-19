@@ -18,7 +18,6 @@ EVENT = Node("e", display_name="BeginPlay", class_name="K2Node_Event",
 
 @pytest.mark.parametrize("tid", list(theme.themes()))
 def test_header_token_wiring(qtbot, tid):
-    theme.set_theme(tid)
     t = theme.current()
     pi, ei = NodeItem(PURE), NodeItem(EVENT)
     assert pi.kind == "pure" and ei.kind == "event"
@@ -44,7 +43,6 @@ def test_kind_from_parsed_fixture(qtbot, bp_text):
 
 @pytest.mark.parametrize("tid", list(theme.themes()))
 def test_width_covers_title_all_themes(qtbot, tid, bp_text):
-    theme.set_theme(tid)
     s = GraphScene()
     s.load_graph(parse_blueprint_text(bp_text + (FIX / "flow_bp.txt").read_text()))
     f = QFont(); f.setBold(True)

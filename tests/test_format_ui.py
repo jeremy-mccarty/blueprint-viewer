@@ -1,6 +1,4 @@
 from fx import FIX, bp_text  # noqa: F401
-import pytest
-from PySide6.QtCore import QPointF
 from app.scene.comment_item import CommentItem
 from app.scene.wire_item import WireItem
 from app.ui.main_window import MainWindow

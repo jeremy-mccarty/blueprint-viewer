@@ -114,22 +114,3 @@ def test_blank_line_between_functions_and_header():
     assert len(re.findall(r"^void ", out, re.M)) == 2
     assert re.search(r"}\n\nvoid ", out)
     assert out.splitlines()[0].startswith("//")
-
-
-@pytest.mark.parametrize("f,d", CASES, ids=ids)
-def test_formatter_idempotent(f, d):
-    from app.codegen.fmt import format_code
-    once = format_code(gen(f, d), d)
-    assert format_code(once, d) == once
-
-
-def test_formatter_idempotent_on_real_like_and_messy_input():
-    from app.codegen.fmt import format_code
-    big = generate(parse_blueprint_text((FIX / "real_like_bp.txt").read_text()), "cpp")
-    for d in DIALECTS:
-        once = format_code(big, d)
-        assert format_code(once, d) == once
-    messy = "void F()\t{\n\tif(a==b){\nFoo(a,b );   \n}\n}\n\n\n\nvoid G(){}\n"
-    out = format_code(messy, "cpp")
-    assert "\t" not in out and "\n\n\n" not in out and all(l == l.rstrip() for l in out.split("\n"))
-    assert format_code(out, "cpp") == out

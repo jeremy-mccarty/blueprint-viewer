@@ -1,8 +1,7 @@
 from fx import bp_text  # noqa: F401
 from pathlib import Path
 import pytest
-from PySide6.QtGui import QAction, QKeySequence
-from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QAction
 from app.ui.main_window import MainWindow
 
 

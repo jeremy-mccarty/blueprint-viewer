@@ -34,24 +34,6 @@ IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 NUMBER = re.compile(r"(?:0[xX][0-9A-Fa-f]+|\d+\.?\d*(?:[eE][+-]?\d+)?[fFuUlL]*|\.\d+[fF]?)")
 UE_TYPE = re.compile(r"^(?:[AUFESTI]|TE)(?:[A-Z][A-Za-z0-9]*|_[A-Za-z0-9_]+)$")  # AActor UObject FVector EFoo T...
 OPEN, CLOSE = "([{", ")]}"
-PAIR = {")": "(", "]": "[", "}": "{"}
-
-# token key -> default colour (Visual Studio 2022 Dark); overridden by the theme's syntax.* tokens
-DEFAULTS = {
-    "syntax.keyword": "#569CD6", "syntax.control": "#D8A0DF", "syntax.type": "#4EC9B0",
-    "syntax.function": "#DCDCAA", "syntax.string": "#D69D85", "syntax.number": "#B5CEA8",
-    "syntax.comment": "#57A64A", "syntax.macro": "#BD63C5", "syntax.enum": "#B8D7A3",
-    "syntax.bracket.0": "#FFD700", "syntax.bracket.1": "#DA70D6", "syntax.bracket.2": "#179FFF",
-    "code.fg": "#D4D4D4", "code.bg": "#1E1E1E",
-}
-
-
-def _tok(key):
-    try:
-        return theme.current().get(key)
-    except KeyError:
-        return DEFAULTS[key]
-
 
 def classify_words(dialect):
     if dialect == "verse":
@@ -145,7 +127,7 @@ class CodeHighlighter(QSyntaxHighlighter):
     def refresh_formats(self):
         def make(key, italic=False, bold=False):
             f = QTextCharFormat()
-            f.setForeground(QColor(_tok(key)))
+            f.setForeground(QColor(theme.current().get(key)))
             f.setFontItalic(italic)
             if bold:
                 f.setFontWeight(QFont.Bold)

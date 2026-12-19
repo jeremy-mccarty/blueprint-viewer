@@ -1,6 +1,6 @@
 from fx import bp_text  # noqa: F401
 import pytest
-from PySide6.QtCore import QSettings, QtMsgType, qInstallMessageHandler
+from PySide6.QtCore import qInstallMessageHandler
 from app import theme
 from app.ui.main_window import MainWindow
 
@@ -18,7 +18,6 @@ def test_qss_parses_cleanly_and_theme_renders(qtbot, qt_msgs, bp_text, tid):
     w = MainWindow()
     qtbot.addWidget(w)
     w.show()
-    theme.set_theme(tid)
     w.text.setPlainText(bp_text)
     w.render()
     w.grab()

@@ -1,6 +1,4 @@
 from fx import bp_text  # noqa: F401
-import pytest
-from app import theme
 from app.ui.main_window import MainWindow
 
 
@@ -79,15 +77,3 @@ def test_corrupt_saved_state_does_not_crash(qtbot):
     w1.settings.setValue("geometry", QByteArray(b"junk"))
     w2 = make(qtbot)
     assert w2.isVisible()
-
-
-@pytest.mark.parametrize("old", ["drafting", "terminal", "unreal_classic", "", "nonsense", "../../etc"])
-def test_old_or_bogus_saved_theme_falls_back_to_editor(qtbot, old):
-    w1 = make(qtbot)
-    w1.settings.setValue("theme", old)
-    w1.close()
-    theme._current = None
-    w2 = make(qtbot)
-    assert theme.current_id() == "editor"
-    assert w2.isVisible()
-    assert list(theme.themes()) == ["editor"]

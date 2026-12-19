@@ -1,6 +1,6 @@
 from fx import bp_text, mat_text  # noqa: F401
 from app.blueprint.graph import BlueprintGraph, Node, Pin
-from app.blueprint.links import resolve_links, incoming, outgoing, build_index
+from app.blueprint.links import resolve_links, build_index
 from app.blueprint.parser import parse_blueprint_text
 
 
@@ -29,17 +29,6 @@ def test_material_edges(mat_text):
     assert edges[0].dst_pin.name == "A"
 
 
-def test_incoming_outgoing(bp_text):
-    g = parse_blueprint_text(bp_text)
-    n = {x.name: x for x in g.nodes}
-    cond = n["K2Node_IfThenElse_0"].pins[1]
-    e = incoming(g, n["K2Node_IfThenElse_0"], cond)
-    assert e.src_node.name == "K2Node_VariableGet_0"
-    assert incoming(g, n["K2Node_Event_0"], n["K2Node_Event_0"].pins[0]) is None
-    assert len(outgoing(g, n["K2Node_VariableGet_0"], n["K2Node_VariableGet_0"].pins[0])) == 1
-    assert outgoing(g, n["K2Node_IfThenElse_0"], n["K2Node_IfThenElse_0"].pins[2]) == []
-
-
 def test_empty_graph():
     assert resolve_links(BlueprintGraph()) == []
 
@@ -62,8 +51,7 @@ def test_fanout():
     a = Node("A", pins=[Pin("1", "o", "EGPD_Output", pending_links=["B 2", "C 3"])])
     b = Node("B", pins=[Pin("2", "i", "EGPD_Input")])
     c = Node("C", pins=[Pin("3", "i", "EGPD_Input")])
-    g = BlueprintGraph([a, b, c])
-    assert len(outgoing(g, a, a.pins[0])) == 2
+    assert len(resolve_links(BlueprintGraph([a, b, c]))) == 2
 
 
 def test_same_direction_and_malformed_links_skipped():

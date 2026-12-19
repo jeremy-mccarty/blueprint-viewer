@@ -4,8 +4,6 @@ from PySide6.QtGui import QFont, QFontMetricsF, QGuiApplication
 from app import theme
 from app.blueprint.titles import node_title
 
-HEADER_H = 24  # defaults; live values come from theme tokens via metrics()
-ROW_H = 18
 PAD = 6
 PAD_BOTTOM = 10
 MIN_W = 140
@@ -147,15 +145,14 @@ def subtitle_font() -> QFont:
 
 def node_size(node, font: QFont | None = None, header_h=None, row_h=None):
     """-> (width, height) in scene units."""
-    mh, mr = metrics()
     header_h = header_height(node) if header_h is None else header_h
-    row_h = mr if row_h is None else row_h
+    row_h = metrics()[1] if row_h is None else row_h
     font = font or node_font()
     if is_knot(node):
         return float(KNOT_SIZE), float(KNOT_SIZE)
     if is_pill(node):
         f = node_font()
-        w = text_width(outputs(node)[0].name, f) + 2 * PILL_INSET + 2 * PIN_R * 0 + 24
+        w = text_width(outputs(node)[0].name, f) + 2 * PILL_INSET + 24
         tgt = pill_target(node)
         if tgt is not None:
             w += text_width("Target" if tgt.name.lower() in ("self", "target") else tgt.name, f) + 28

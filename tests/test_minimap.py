@@ -1,6 +1,5 @@
 from fx import bp_text  # noqa: F401
-from PySide6.QtCore import QPoint, QPointF, Qt
-from app.blueprint.parser import parse_blueprint_text
+from PySide6.QtCore import QPointF, Qt
 from app.scene.minimap import MiniMap
 from app.ui.main_window import MainWindow
 

@@ -1,13 +1,13 @@
 from fx import FIX, bp_text  # noqa: F401
 import json
 import pytest
-from PySide6.QtCore import QPointF, QRectF
-from PySide6.QtGui import QFont, QFontMetricsF
+from PySide6.QtCore import QPointF
+from PySide6.QtGui import QFont
 from PySide6.QtTest import QTest
 from PySide6.QtCore import Qt
 from app import theme
 from app.blueprint.parser import parse_blueprint_text
-from app.layout.auto_layout import layout_graph, default_pin_y
+from app.layout.auto_layout import layout_graph
 from app.scene import layout
 from app.scene.scene import GraphScene
 from app.scene.wire_item import WireItem
@@ -19,7 +19,6 @@ TIDS = list(theme.themes())
 
 @pytest.fixture(params=TIDS)
 def themed(request):
-    theme.set_theme(request.param)
     return request.param
 
 

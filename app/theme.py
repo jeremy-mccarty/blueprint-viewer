@@ -1,10 +1,9 @@
-"""Theme tokens: flat dotted keys, JSON files in app/themes, runtime switch via bus."""
+"""Theme tokens: flat dotted keys, JSON files in app/themes (the "editor" theme is used)."""
 import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QColor
 
 BASE = {
@@ -27,12 +26,12 @@ BASE = {
     "pin.default": "#00CCFF", "wire.width": 2, "wire.exec_width": 3,
     "pin.class": "#5800BF", "pin.int64": "#A8E85C", "pin.rotator": "#9DB1FB", "pin.transform": "#FF7000",
     "pin.interface": "#EEFFC7", "pin.delegate": "#FF3838", "pin.material": "#FFFFFF", "pin.wildcard": "#808080",
-    "pin.glow": 0, "canvas.watermark": 0, "grid.axis": "", "header.horizontal": 0, "node.comment_bubble": "#C8D8D8D8",
+    "grid.axis": "", "node.comment_bubble": "#C8D8D8D8",
     "node.subtitle": "#B0B0B0", "overlay.text": "#14FFFFFF",
     "pin.inset": 16, "hover": "#3A3A3A", "primary": "#0F6FDA", "panel.alt": "#2A2A2A", "tab.accent": "#0A84FF",
     # optional visuals (0 = off)
-    "header.gradient": 0, "shadow.dx": 0, "shadow.dy": 0, "shadow.blur": 0, "select.glow": 0,
-    "hover.color": "#ffffff", "pin.shape": "circle", "pin.hollow": 1, "wire.glow": 0, "wire.glow_width": 6,
+    "shadow.dx": 0, "shadow.dy": 0, "shadow.blur": 0, "select.glow": 0,
+    "hover.color": "#ffffff",
     # code panel (Visual Studio 2022 Dark)
     "syntax.keyword": "#569CD6",
     "syntax.control": "#D8A0DF",
@@ -74,11 +73,6 @@ class Theme:
         return QColor(self.tokens.get("pin." + category, self.tokens["pin.default"]))
 
 
-class ThemeBus(QObject):
-    changed = Signal(object)
-
-
-bus = ThemeBus()
 _themes: dict = {}
 _current: Theme | None = None
 
@@ -104,16 +98,6 @@ def current() -> Theme:
         t = themes()
         _current = t.get("editor") or next(iter(t.values()))
     return _current
-
-
-def set_theme(name):
-    global _current
-    _current = themes()[name]
-    bus.changed.emit(_current)
-
-
-def current_id() -> str:
-    return next(k for k, v in themes().items() if v is current())
 
 
 def families(spec) -> list:

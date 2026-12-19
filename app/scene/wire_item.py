@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QPainterPath, QPainterPathStroker, QPen
+from PySide6.QtGui import QPainterPath, QPainterPathStroker, QPen
 from PySide6.QtWidgets import QGraphicsPathItem
 
 from app import theme
@@ -54,14 +54,8 @@ class WireItem(QGraphicsPathItem):
         width = float(t.get("wire.exec_width" if cat == "exec" else "wire.width"))
         if self.hot():
             width *= 1.5
-        glow = int(t.get("wire.glow"))
         painter.setRenderHint(painter.RenderHint.Antialiasing)
         painter.setBrush(Qt.NoBrush)
-        if glow:
-            g = QColor(color)
-            g.setAlpha(glow * (2 if self.hot() else 1))
-            painter.setPen(QPen(g, float(t.get("wire.glow_width")), Qt.SolidLine, Qt.RoundCap))
-            painter.drawPath(self.path())
         pen = QPen(t.color("hover.color") if self.hovered else color, width)
         pen.setCapStyle(Qt.RoundCap)
         painter.setPen(pen)

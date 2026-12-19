@@ -63,7 +63,7 @@ class _Walker:
         """Unique valid identifier for `key`; readable base, numeric suffix on collisions."""
         key = key or raw
         if key not in self.names:
-            base, name, n = sanitize(raw), None, 1
+            base, n = sanitize(raw), 1
             name = base
             while name in self.used:
                 n += 1
@@ -573,7 +573,7 @@ def build(graph):
         outs = w.exec_outs(n)
         first = next((p for p in outs if p.name == "then"), outs[0] if outs else None)
         w.hoist = {}
-        body = [c for c in w.comments_for(n)] + (w.chain(w.next_node(n, first)) if first else [])
+        body = w.comments_for(n) + (w.chain(w.next_node(n, first)) if first else [])
         w.place_hoists(body)
         name = n.display_name or n.name
         w.srcmap["func:" + sanitize(name)] = [n.name]
@@ -581,10 +581,6 @@ def build(graph):
                   for p in w._vis(n, True, False) if p.name != "OutputDelegate"]
         funcs.append((sanitize(name), body, params))
     return funcs, w.srcmap
-
-
-def build_ir(graph):
-    return build(graph)[0]
 
 
 def generate_with_map(graph, dialect: str = "cpp"):

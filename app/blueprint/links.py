@@ -25,16 +25,11 @@ def _lookup(graph, index, link):
     hit = index.get((node_name, pin_id))
     if hit:
         return hit
-    # fallback: match by display_name, then bare pin_id
-    for n in graph.nodes:
+    for n in graph.nodes:  # fallback: match by display_name
         if n.display_name == node_name:
             for p in n.pins:
                 if p.pin_id == pin_id:
                     return n, p
-    for n in graph.nodes:
-        for p in n.pins:
-            if p.pin_id == pin_id and node_name in (n.name, n.display_name):
-                return n, p
     return None
 
 
@@ -61,17 +56,6 @@ def resolve_links(graph: BlueprintGraph) -> list[Edge]:
                 seen.add(key)
                 edges.append(Edge(s[0], s[1], d[0], d[1]))
     return edges
-
-
-def incoming(graph: BlueprintGraph, node: Node, pin: Pin) -> Edge | None:
-    for e in resolve_links(graph):
-        if e.dst_node is node and e.dst_pin is pin:
-            return e
-    return None
-
-
-def outgoing(graph: BlueprintGraph, node: Node, pin: Pin) -> list[Edge]:
-    return [e for e in resolve_links(graph) if e.src_node is node and e.src_pin is pin]
 
 
 def unresolved(graph: BlueprintGraph) -> list:

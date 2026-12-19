@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtCore import QPointF, QVariantAnimation
-from PySide6.QtGui import QKeySequence, QUndoStack, QPainter, QPixmap, QPen, QAction, QIcon, QActionGroup, QGuiApplication
+from PySide6.QtGui import QKeySequence, QUndoStack, QPainter, QPixmap, QPen, QAction, QIcon, QGuiApplication
 from PySide6.QtWidgets import (QApplication, QToolTip, QDockWidget, QFileDialog, QHBoxLayout, QLabel, QTabWidget, QToolButton, QMainWindow, QLineEdit,
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
@@ -107,6 +107,7 @@ class MainWindow(QMainWindow):
         self.status_label = QLabel()
         self.statusBar().addPermanentWidget(self.status_label)
         self.graph = None
+        self._from_code = False
         self.undo_stack = QUndoStack(self)
         self.scene.items_moved.connect(lambda moves: self.undo_stack.push(MoveCommand(moves)))
         self.view.mime_dropped.connect(self.load_dropped)
@@ -114,8 +115,6 @@ class MainWindow(QMainWindow):
         self.setAcceptDrops(True)
 
         self.settings = QSettings("blueprint-viewer", "app")
-        self.settings.remove("theme")  # single-theme app: drop stale saved theme names
-        theme.bus.changed.connect(self.apply_theme)
 
         menu = self.menuBar().addMenu("&File")
         act = QAction("Export PNG...", self)
@@ -301,7 +300,6 @@ class MainWindow(QMainWindow):
         anim.setEndValue(1.0)
         anim.valueChanged.connect(lambda v: apply(float(v)))
         anim.finished.connect(finish)
-        self._format_anim = anim
         anim.start()
 
     def delete_selected(self):
@@ -335,12 +333,12 @@ class MainWindow(QMainWindow):
     def on_selection(self):
         sel = [i for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
         self.details.show_node(sel[0].node if len(sel) == 1 else None, count=len(sel))
-        if not getattr(self, "_from_code", False):
+        if not self._from_code:
             self.code_panel.highlight_nodes([i.node.name for i in sel])
         self.update_status()
 
     def update_status(self):
-        g = getattr(self, "graph", None)
+        g = self.graph
         sel = [i.node for i in self.scene.selectedItems() if isinstance(i, NodeItem)]
         parts = [f"{len(g.nodes)} nodes" if g else "no graph", f"Zoom {round(self.view.zoom * 100)}%"]
         if sel:
@@ -350,7 +348,7 @@ class MainWindow(QMainWindow):
     def render(self):
         text = self.text.toPlainText()
         graph = parse_blueprint_text(text)
-        self.compiler.show_results(graph, text, len(re.findall(r"(?m)^Begin Object", text)))
+        self.compiler.show_results(graph, len(re.findall(r"(?m)^Begin Object", text)))
         self.scene.load_graph(graph)
         self.undo_stack.clear()
         self.graph = graph
@@ -388,10 +386,13 @@ class MainWindow(QMainWindow):
 
     def apply_search(self, text):
         q = text.strip().lower()
+        hits = []
         for item in self.node_items():
             hit = not q or self.matches(item, q)
             item.setOpacity(1.0 if hit else 0.2)
-            item.setSelected(bool(q) and hit)
+            if q and hit:
+                hits.append(item)
+        self.scene.select_only(hits)  # one selectionChanged, not one per hit
 
     def center_on_match(self):
         q = self.search.text().strip().lower()
