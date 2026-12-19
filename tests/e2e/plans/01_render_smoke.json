@@ -1,0 +1,6 @@
+{"name": "01_render_smoke", "description": "Paste a Blueprint, render it, graph + compiler + code appear.", "steps": [
+  {"cmd": "state", "expect": {"nodes": 0, "status": {"contains": "no graph"}}, "note": "fresh app, empty canvas"},
+  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"nodes": 4, "wires": 3, "status": {"contains": "4 nodes"}, "compiler.1": {"contains": "Compile complete: 4 nodes, 3 wires"}, "code": {"contains": "void ABP::BeginPlay()"}}},
+  {"cmd": "nodes", "expect": {"nodes.0.name": "K2Node_CallFunction_0", "nodes.0.pins": {"len": 4}}},
+  {"cmd": "screenshot", "target": "window", "path": "$TMP/smoke.png", "expect": {"saved": true}}
+]}

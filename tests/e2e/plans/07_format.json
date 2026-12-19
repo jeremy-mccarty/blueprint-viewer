@@ -1,0 +1,11 @@
+{"name": "07_format", "description": "", "steps": [
+  {"cmd": "load", "path": "$ROOT/tests/fixtures/logic_bp.txt", "expect": {"nodes": {"gte": 3}}},
+  {"cmd": "move", "name": "K2Node_Event_0", "dx": 400, "dy": 300, "expect": {}},
+  {"cmd": "format", "expect": {}},
+  {"cmd": "state", "expect": {"undo_text": "Format nodes", "message": {"contains": "Formatted"}}},
+  {"cmd": "undo", "expect": {}},
+  {"cmd": "state", "expect": {"undo_text": "Move 1 node"}, "note": "format was ONE undo step"},
+  {"cmd": "format", "expect": {}},
+  {"cmd": "format", "expect": {}},
+  {"cmd": "state", "expect": {"message": {"contains": "already tidy"}}, "note": "idempotent: second format is a no-op"}
+]}

@@ -68,6 +68,8 @@ pip install -r requirements-dev.txt
 QT_QPA_PLATFORM=offscreen pytest -q
 ```
 
+End-to-end plans that drive the real app (also usable by agents): see [TESTING.md](TESTING.md).
+
 ## Build
 
 Make a standalone executable with PyInstaller. The result lands in `release/`. Onefile PySide6 builds are roughly 80-150 MB and start in a few seconds. Only the Linux flow was exercised locally; Windows and macOS builds run in CI only.
