@@ -70,6 +70,26 @@ QT_QPA_PLATFORM=offscreen pytest -q
 
 End-to-end plans that drive the real app (also usable by agents): see [TESTING.md](TESTING.md).
 
+## Built for agents
+
+Every menu item, toolbar button and dialog action runs a command from one registry, and that same registry is exposed
+three more ways, so anything clickable is scriptable:
+
+```bash
+python -m app.cli list                                   # every command, with its menu title and shortcut
+python -m app.cli run graph.txt --cmd graph.format --cmd code.get --out graph.png    # headless, no display
+python -m app.cli batch --actions actions.json --in exports/ --out out/              # PNG + JSON per file
+python -m app.main --control                             # running app + authenticated loopback JSON channel
+```
+
+MCP (one tool per command, headless by default; add `"--connect"` to drive a running app):
+
+```json
+{"command": "python", "args": ["-m", "app.cli", "mcp"]}
+```
+
+Details, the control protocol and its security notes, and the JSON test plans: [TESTING.md](TESTING.md).
+
 ## Build
 
 Make a standalone executable with PyInstaller. The result lands in `release/`. Onefile PySide6 builds are roughly 80-150 MB and start in a few seconds. Only the Linux flow was exercised locally; Windows and macOS builds run in CI only.

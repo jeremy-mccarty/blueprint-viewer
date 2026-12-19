@@ -1,10 +1,10 @@
 {"name": "09_zoom_and_export", "description": "", "steps": [
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"zoom": {"lte": 1.0}}},
-  {"cmd": "reset_zoom", "expect": {"zoom": 1.0}},
-  {"cmd": "wheel", "steps": 2, "expect": {"zoom": {"gt": 1.2}}},
-  {"cmd": "wheel", "steps": -4, "expect": {"zoom": {"lt": 1.0}}},
-  {"cmd": "fit", "expect": {"zoom": {"lte": 1.0}}},
-  {"cmd": "export_png", "path": "$TMP/out.png", "expect": {"saved": true}},
-  {"cmd": "export_svg", "path": "$TMP/out.svg", "expect": {"saved": true}},
-  {"cmd": "screenshot", "target": "canvas", "path": "$TMP/canvas.png", "expect": {"saved": true}}
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"zoom": {"lte": 1.0}}},
+  {"cmd": "view.resetZoom", "expect": {"zoom": 1.0}},
+  {"cmd": "view.zoom", "params": {"steps": 2}, "expect": {"zoom": {"gt": 1.2}}},
+  {"cmd": "view.zoom", "params": {"steps": -4}, "expect": {"zoom": {"lt": 1.0}}},
+  {"cmd": "view.fit", "expect": {"zoom": {"lte": 1.0}}},
+  {"cmd": "file.exportPng", "params": {"path": "$TMP/out.png"}, "expect": {"saved": true}},
+  {"cmd": "file.exportSvg", "params": {"path": "$TMP/out.svg"}, "expect": {"saved": true}},
+  {"cmd": "ui.screenshot", "params": {"target": "canvas", "path": "$TMP/canvas.png"}, "expect": {"path": {"contains": ".png"}}}
 ]}

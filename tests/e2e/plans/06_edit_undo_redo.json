@@ -1,15 +1,15 @@
 {"name": "06_edit_undo_redo", "description": "", "steps": [
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"nodes": 4, "can_undo": false}},
-  {"cmd": "move", "name": "K2Node_Event_0", "dx": 50, "dy": 20, "expect": {"x": 50.0, "y": 20.0}},
-  {"cmd": "state", "expect": {"can_undo": true, "undo_text": "Move 1 node"}},
-  {"cmd": "undo", "expect": {}},
-  {"cmd": "nodes", "expect": {"nodes.0.name": {"matches": "."}}},
-  {"cmd": "select", "names": ["K2Node_IfThenElse_0"], "expect": {}},
-  {"cmd": "delete", "expect": {}},
-  {"cmd": "state", "expect": {"nodes": 3, "undo_text": "Delete 1 node", "code": {"not_contains": "if (bReady)"}}},
-  {"cmd": "undo", "expect": {}},
-  {"cmd": "state", "expect": {"nodes": 4, "code": {"contains": "if (bReady)"}}},
-  {"cmd": "redo", "expect": {}},
-  {"cmd": "state", "expect": {"nodes": 3}},
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"can_undo": false}, "note": "re-render clears undo history"}
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"nodes": 4, "can_undo": false}},
+  {"cmd": "node.move", "params": {"name": "K2Node_Event_0", "dx": 50, "dy": 20}, "expect": {"x": 50.0, "y": 20.0}},
+  {"cmd": "ui.state", "expect": {"can_undo": true, "undo_text": "Move 1 node"}},
+  {"cmd": "edit.undo", "expect": {}},
+  {"cmd": "graph.nodes", "expect": {"nodes.0.name": {"matches": "."}}},
+  {"cmd": "node.select", "params": {"names": ["K2Node_IfThenElse_0"]}, "expect": {}},
+  {"cmd": "edit.delete", "expect": {}},
+  {"cmd": "ui.state", "expect": {"nodes": 3, "undo_text": "Delete 1 node", "code": {"not_contains": "if (bReady)"}}},
+  {"cmd": "edit.undo", "expect": {}},
+  {"cmd": "ui.state", "expect": {"nodes": 4, "code": {"contains": "if (bReady)"}}},
+  {"cmd": "edit.redo", "expect": {}},
+  {"cmd": "ui.state", "expect": {"nodes": 3}},
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"can_undo": false}, "note": "re-render clears undo history"}
 ]}

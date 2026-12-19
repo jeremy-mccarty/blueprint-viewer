@@ -1,10 +1,10 @@
 {"name": "04_selection_code_sync", "description": "", "steps": [
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"nodes": 4}},
-  {"cmd": "select", "names": ["K2Node_CallFunction_0"], "expect": {"selected": ["K2Node_CallFunction_0"]}},
-  {"cmd": "state", "expect": {"details": {"contains": "PrintString"}, "highlighted_code_lines": [4]}, "note": "node -> code lines"},
-  {"cmd": "code_line", "line": 4, "expect": {"selected": ["K2Node_CallFunction_0"]}, "note": "code line -> node"},
-  {"cmd": "select", "names": [], "expect": {"selected": []}},
-  {"cmd": "select_all", "expect": {}},
-  {"cmd": "state", "expect": {"selected": {"len": 4}, "details": {"contains": "4 nodes selected"}}},
-  {"cmd": "select", "names": ["nope"], "expect": {"ok": false, "error": {"contains": "no such node"}}}
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"nodes": 4}},
+  {"cmd": "node.select", "params": {"names": ["K2Node_CallFunction_0"]}, "expect": {"selected": ["K2Node_CallFunction_0"]}},
+  {"cmd": "ui.state", "expect": {"details": {"contains": "PrintString"}, "highlighted_code_lines": [4]}, "note": "node -> code lines"},
+  {"cmd": "code.gotoLine", "params": {"line": 4}, "expect": {"selected": ["K2Node_CallFunction_0"]}, "note": "code line -> node"},
+  {"cmd": "node.select", "params": {"names": []}, "expect": {"selected": []}},
+  {"cmd": "edit.selectAll", "expect": {}},
+  {"cmd": "ui.state", "expect": {"selected": {"len": 4}, "details": {"contains": "4 nodes selected"}}},
+  {"cmd": "node.select", "params": {"names": ["nope"]}, "expect": {"ok": false, "error.message": {"contains": "no such node"}}}
 ]}

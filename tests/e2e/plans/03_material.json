@@ -1,3 +1,3 @@
 {"name": "03_material", "description": "", "steps": [
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_mat.txt", "expect": {"nodes": {"gte": 2}, "wires": {"gte": 1}}}
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_mat.txt"}, "expect": {"nodes": {"gte": 2}, "wires": {"gte": 1}}}
 ]}

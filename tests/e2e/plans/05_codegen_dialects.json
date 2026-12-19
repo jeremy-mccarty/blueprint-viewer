@@ -1,11 +1,11 @@
 {"name": "05_codegen_dialects", "description": "", "steps": [
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"dialect": "cpp", "brace_style": "allman"}},
-  {"cmd": "state", "expect": {"code": {"matches": "if \\(bReady\\)\\n\\s*\\{"}}},
-  {"cmd": "set_style", "value": "attached", "expect": {"brace_style": "attached"}},
-  {"cmd": "state", "expect": {"code": {"contains": "if (bReady) {"}}},
-  {"cmd": "set_dialect", "value": "angelscript", "expect": {"dialect": "angelscript"}},
-  {"cmd": "state", "expect": {"code": {"contains": "UFUNCTION(BlueprintOverride)"}}},
-  {"cmd": "set_dialect", "value": "verse", "expect": {"dialect": "verse"}},
-  {"cmd": "state", "expect": {"code": {"contains": "<suspends>"}}},
-  {"cmd": "set_dialect", "value": "nope", "expect": {"ok": false}}
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"dialect": "cpp", "brace_style": "allman"}},
+  {"cmd": "ui.state", "expect": {"code": {"matches": "if \\(bReady\\)\\n\\s*\\{"}}},
+  {"cmd": "code.setStyle", "params": {"value": "attached"}, "expect": {"brace_style": "attached"}},
+  {"cmd": "ui.state", "expect": {"code": {"contains": "if (bReady) {"}}},
+  {"cmd": "code.setDialect", "params": {"value": "angelscript"}, "expect": {"dialect": "angelscript"}},
+  {"cmd": "ui.state", "expect": {"code": {"contains": "UFUNCTION(BlueprintOverride)"}}},
+  {"cmd": "code.setDialect", "params": {"value": "verse"}, "expect": {"dialect": "verse"}},
+  {"cmd": "ui.state", "expect": {"code": {"contains": "<suspends>"}}},
+  {"cmd": "code.setDialect", "params": {"value": "nope"}, "expect": {"ok": false}}
 ]}

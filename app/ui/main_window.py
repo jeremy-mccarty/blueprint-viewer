@@ -4,11 +4,12 @@ from pathlib import Path
 
 from PySide6.QtCore import QEvent, QSettings, Qt
 from PySide6.QtCore import QPointF, QVariantAnimation
-from PySide6.QtGui import QKeySequence, QUndoStack, QPainter, QPixmap, QPen, QAction, QIcon, QGuiApplication
+from PySide6.QtGui import QUndoStack, QPainter, QPixmap, QPen, QAction, QIcon, QGuiApplication
 from PySide6.QtWidgets import (QApplication, QToolTip, QDockWidget, QFileDialog, QHBoxLayout, QLabel, QTabWidget, QToolButton, QMainWindow, QLineEdit,
                                QPlainTextEdit, QPushButton, QVBoxLayout, QWidget)
 
 from app import theme
+from app.agent import registry
 from app.blueprint.titles import node_title
 from app.blueprint.parser import parse_blueprint_text
 from app.ui.code_panel import CodePanel
@@ -56,10 +57,10 @@ class MainWindow(QMainWindow):
         crumb_lay.setContentsMargins(8, 4, 8, 4)
         self.back_btn = QToolButton(text="\u25C0")
         self.back_btn.setToolTip("Fit to view")
-        self.back_btn.clicked.connect(self.view.fit)
+        self.back_btn.clicked.connect(lambda: self.run("view.fit"))
         self.fwd_btn = QToolButton(text="\u25B6")
         self.fwd_btn.setToolTip("Reset zoom to 100%")
-        self.fwd_btn.clicked.connect(self.view.reset_zoom)
+        self.fwd_btn.clicked.connect(lambda: self.run("view.resetZoom"))
         self.crumb = QLabel("Blueprint  \u203A  Event Graph")
         self.crumb.setProperty("crumb", True)
         for wdg in (self.back_btn, self.fwd_btn, self.crumb):
@@ -82,11 +83,11 @@ class MainWindow(QMainWindow):
         lay = QVBoxLayout(box)
         lay.addWidget(self.text)
         row = QHBoxLayout()
-        for label, slot in (("Render", self.render), ("Paste && Render", self.paste_and_render),
-                            ("Clear", self.text.clear)):
+        for label, cmd_id in (("Render", "graph.render"), ("Paste && Render", "graph.pasteAndRender"),
+                              ("Clear", "graph.clearInput")):
             b = QPushButton(label)
             b.setProperty("primary", label == "Render")
-            b.clicked.connect(slot)
+            b.clicked.connect(lambda _c=False, c=cmd_id: self.run(c))
             row.addWidget(b)
         lay.addLayout(row)
         self.input_dock = QDockWidget("Blueprint text", self)
@@ -115,47 +116,35 @@ class MainWindow(QMainWindow):
         self.setAcceptDrops(True)
 
         self.settings = QSettings("blueprint-viewer", "app")
+        self.cmd_actions = {}
 
         menu = self.menuBar().addMenu("&File")
-        act = QAction("Export PNG...", self)
-        act.setShortcut("Ctrl+E")
-        act.triggered.connect(lambda: self.export_png())
-        menu.addAction(act)
-        svg = QAction("Export SVG...", self)
-        svg.triggered.connect(lambda: self.export_svg())
-        menu.addAction(svg)
+        for cmd_id, ask in (("file.exportPng", self.ask_export_png), ("file.exportSvg", self.ask_export_svg)):
+            act = self.cmd_action(cmd_id)
+            act.triggered.disconnect()  # the menu asks for a path first, then runs the command with it
+            act.triggered.connect(lambda _c=False, f=ask: f())
+            menu.addAction(act)
         self.recent_menu = menu.addMenu("Recent")
         self.refresh_recent()
-        quit_ = QAction("Quit", self)
-        quit_.triggered.connect(self.close)
-        menu.addAction(quit_)
+        menu.addAction(self.cmd_action("app.quit"))
 
         edit = self.menuBar().addMenu("&Edit")
-        undo = self.undo_stack.createUndoAction(self, "Undo")
-        undo.setShortcut(QKeySequence.Undo)
-        redo = self.undo_stack.createRedoAction(self, "Redo")
-        redo.setShortcuts(["Ctrl+Shift+Z", "Ctrl+Y"])
-        self.delete_action = QAction("Delete selected", self)
-        self.delete_action.setShortcut("Delete")
-        self.delete_action.triggered.connect(self.delete_selected)
-        self.format_action = QAction("Format nodes", self)
-        self.format_action.setShortcut("Ctrl+Shift+F")
+        undo, redo = self.cmd_action("edit.undo"), self.cmd_action("edit.redo")
+        for sig in (self.undo_stack.canUndoChanged, self.undo_stack.canRedoChanged,
+                    self.undo_stack.undoTextChanged, self.undo_stack.redoTextChanged):
+            sig.connect(self.sync_undo_actions)
+        self.sync_undo_actions()
+        self.delete_action = self.cmd_action("edit.delete")
+        self.format_action = self.cmd_action("graph.format")
         self.format_action.setToolTip("Auto-organize nodes (selection if 2+ selected)")
-        self.format_action.triggered.connect(self.format_nodes)
-        select_all = QAction("Select all nodes", self)
-        select_all.setShortcut("Ctrl+A")
-        select_all.triggered.connect(self.select_all_nodes)
-        paste = QAction("Paste && render", self)
-        paste.setShortcut("Ctrl+V")
-        paste.triggered.connect(self.paste_and_render)
+        select_all = self.cmd_action("edit.selectAll")
+        paste = self.cmd_action("graph.pasteAndRender")
         for a in (undo, redo, None, self.delete_action, self.format_action, select_all, None, paste):
             edit.addSeparator() if a is None else edit.addAction(a)
         self.statusBar().showMessage("Pan: middle/right-drag or Space+drag. Select: drag on empty canvas (Shift/Ctrl adds). Delete removes.", 15000)
 
         view_menu = self.menuBar().addMenu("&View")
-        fit = QAction("Fit to view", self)
-        fit.setShortcut("F")
-        fit.triggered.connect(self.view.fit)
+        fit = self.cmd_action("view.fit")
         view_menu.addAction(fit)
         self.auto_clip = QAction("Auto-render clipboard", self, checkable=True)
         self.auto_clip.setChecked(self.settings.value("auto_clipboard", False, type=bool))
@@ -163,14 +152,10 @@ class MainWindow(QMainWindow):
         view_menu.addAction(self.auto_clip)
 
         bar = self.addToolBar("Main")
-        render = QAction("Render", self)
-        render.setShortcuts(["Ctrl+Return", "Ctrl+Enter"])
-        render.triggered.connect(self.render)
-        bar.addAction(render)
+        bar.addAction(self.cmd_action("graph.render"))
         bar.addAction(fit)
         bar.addAction(self.format_action)
-        self.clip_action = QAction("Render clipboard?", self)
-        self.clip_action.triggered.connect(self.paste_and_render)
+        self.clip_action = self.cmd_action("graph.pasteAndRender", "Render clipboard?", shortcut=False)
         self.clip_action.setVisible(False)
         bar.addAction(self.clip_action)
         self.search = QLineEdit()
@@ -191,9 +176,7 @@ class MainWindow(QMainWindow):
             view_menu.addAction(dock.toggleViewAction())
         self.apply_theme(theme.current())
 
-        reset = QAction("Reset layout", self)
-        reset.triggered.connect(self.reset_layout)
-        view_menu.addAction(reset)
+        view_menu.addAction(self.cmd_action("view.resetLayout"))
         for obj, name in ((self.input_dock, "inputDock"), (self.details, "detailsDock"), (self.code_panel, "codeDock"),
                           (self.compiler, "compilerDock"), (bar, "mainToolBar")):
             obj.setObjectName(name)
@@ -210,6 +193,39 @@ class MainWindow(QMainWindow):
             self.restoreGeometry(geo)
         if state:
             self.restoreState(state)  # docks, tab order and the active Details/Code tab
+
+    def run(self, cmd_id, **params):
+        """Run a registry command from the UI; a failure shows in the status bar instead of raising."""
+        try:
+            return registry.run(self, cmd_id, params)
+        except registry.CommandError as exc:
+            self.statusBar().showMessage(exc.message, 5000)
+            return None
+
+    def cmd_action(self, cmd_id, text=None, shortcut=True):
+        """QAction for a registry command (title and shortcut come from the registry); cached per command id."""
+        key = cmd_id if text is None and shortcut else None
+        if key in self.cmd_actions:
+            return self.cmd_actions[key]
+        registry.load_all()
+        cmd = registry.REGISTRY[cmd_id]
+        act = QAction(text or cmd.title or cmd_id, self)
+        act.setProperty("command", cmd_id)
+        keys = [k.strip() for k in cmd.shortcut.split(",") if k.strip()] if shortcut else []
+        if keys:
+            act.setShortcuts(keys)
+        act.triggered.connect(lambda _c=False: self.run(cmd_id))
+        if key:
+            self.cmd_actions[key] = act
+        return act
+
+    def sync_undo_actions(self):
+        st = self.undo_stack
+        for cmd_id, can, text, label in (("edit.undo", st.canUndo(), st.undoText(), "Undo"),
+                                         ("edit.redo", st.canRedo(), st.redoText(), "Redo")):
+            act = self.cmd_actions[cmd_id]
+            act.setEnabled(can)
+            act.setText(f"{label} {text}" if text else label)
 
     def reset_layout(self):
         self.restoreGeometry(self._default_geometry)
@@ -409,19 +425,22 @@ class MainWindow(QMainWindow):
         self.recent_menu.clear()
         for item in recent.load(self.settings):
             act = self.recent_menu.addAction(item["label"][:60])
-            act.triggered.connect(lambda _c=False, t=item["text"]: (self.text.setPlainText(t), self.render()))
+            act.setProperty("command", "graph.load")
+            act.triggered.connect(lambda _c=False, t=item["text"]: self.run("graph.load", text=t))
         self.recent_menu.setEnabled(not self.recent_menu.isEmpty())
 
-    def export_svg(self, path=None):
-        if path is None:
-            path, _ = QFileDialog.getSaveFileName(self, "Export SVG", "blueprint.svg", "SVG (*.svg)")
-            if not path:
-                return False
+    def export_svg(self, path):
         return export_svg(self.scene, path)
 
-    def export_png(self, path=None):
-        if path is None:
-            path, _ = QFileDialog.getSaveFileName(self, "Export PNG", "blueprint.png", "PNG (*.png)")
-            if not path:
-                return False
+    def export_png(self, path):
         return self.scene.render_png(path)
+
+    def ask_export_png(self):
+        path, _ = QFileDialog.getSaveFileName(self, "Export PNG", "blueprint.png", "PNG (*.png)")
+        if path:
+            self.run("file.exportPng", path=path)
+
+    def ask_export_svg(self):
+        path, _ = QFileDialog.getSaveFileName(self, "Export SVG", "blueprint.svg", "SVG (*.svg)")
+        if path:
+            self.run("file.exportSvg", path=path)

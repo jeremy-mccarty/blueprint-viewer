@@ -1,8 +1,8 @@
 {"name": "08_search", "description": "", "steps": [
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"nodes": 4}},
-  {"cmd": "search", "text": "Branch", "expect": {"matches": {"len": 1}}},
-  {"cmd": "state", "expect": {"selected": {"len": 1}, "search": "Branch"}},
-  {"cmd": "search", "text": "zzzznomatch", "expect": {"matches": []}},
-  {"cmd": "search", "text": "", "expect": {}},
-  {"cmd": "state", "expect": {"selected": []}}
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"nodes": 4}},
+  {"cmd": "search.set", "params": {"text": "Branch"}, "expect": {"matches": {"len": 1}}},
+  {"cmd": "ui.state", "expect": {"selected": {"len": 1}, "search": "Branch"}},
+  {"cmd": "search.set", "params": {"text": "zzzznomatch"}, "expect": {"matches": []}},
+  {"cmd": "search.set", "params": {"text": ""}, "expect": {}},
+  {"cmd": "ui.state", "expect": {"selected": []}}
 ]}

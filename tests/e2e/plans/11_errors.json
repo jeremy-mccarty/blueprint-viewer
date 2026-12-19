@@ -1,0 +1,9 @@
+{"name": "11_errors", "description": "Errors come back as codes, not crashes.", "steps": [
+  {"cmd": "no.such", "expect": {"ok": false, "error.code": "unknown_command"}},
+  {"cmd": "node.select", "params": {"names": "K2Node_Event_0"}, "expect": {"ok": false, "error.code": "invalid_params"}},
+  {"cmd": "graph.render", "params": {"bogus": 1}, "expect": {"ok": false, "error.code": "invalid_params", "error.message": {"contains": "bogus"}}},
+  {"cmd": "code.setStyle", "params": {"value": "nope"}, "expect": {"ok": false, "error.code": "invalid_params"}},
+  {"cmd": "graph.load", "params": {"path": "$ROOT/does/not/exist.txt"}, "expect": {"ok": false, "error.code": "failed"}},
+  {"cmd": "graph.load", "params": {"text": "x", "path": "y"}, "expect": {"ok": false, "error.code": "invalid_params"}},
+  {"cmd": "commands.list", "expect": {"commands.0.id": {"matches": "\\."}}, "note": "app still alive"}
+]}

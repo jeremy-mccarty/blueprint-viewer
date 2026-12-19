@@ -1,6 +1,6 @@
 {"name": "02_parse_errors", "description": "", "steps": [
-  {"cmd": "load", "text": "this is not a blueprint", "expect": {"nodes": 0, "compiler.0": {"contains": "Error: no nodes found"}}},
-  {"cmd": "load", "path": "$ROOT/tests/fixtures/sample_bp.txt", "expect": {"compiler.0": {"contains": "unknown target"}}, "note": "dangling LinkedTo is a warning, not a crash"},
-  {"cmd": "load", "text": "", "expect": {"nodes": 0}},
-  {"cmd": "ping", "expect": {"pong": true}, "note": "app still alive"}
+  {"cmd": "graph.load", "params": {"text": "this is not a blueprint"}, "expect": {"nodes": 0, "compiler.0": {"contains": "Error: no nodes found"}}},
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"compiler.0": {"contains": "unknown target"}}, "note": "dangling LinkedTo is a warning, not a crash"},
+  {"cmd": "graph.load", "params": {"text": ""}, "expect": {"nodes": 0}},
+  {"cmd": "commands.list", "expect": {}, "note": "app still alive"}
 ]}

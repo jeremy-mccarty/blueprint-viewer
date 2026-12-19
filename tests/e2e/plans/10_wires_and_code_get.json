@@ -1,0 +1,5 @@
+{"name": "10_wires_and_code_get", "description": "Wires resolve; code.get returns code and the line -> node map.", "steps": [
+  {"cmd": "graph.load", "params": {"path": "$ROOT/tests/fixtures/sample_bp.txt"}, "expect": {"nodes": 4}},
+  {"cmd": "graph.wires", "expect": {"wires": {"len": 3}, "wires.0.from_node": {"matches": "^K2Node_"}, "wires.0.to_pin": {"matches": "."}}},
+  {"cmd": "code.get", "expect": {"dialect": "cpp", "code": {"contains": "void ABP::BeginPlay()"}, "line_map.4": ["K2Node_CallFunction_0"]}}
+]}
