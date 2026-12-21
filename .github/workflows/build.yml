@@ -5,6 +5,10 @@ on:
     tags:
       - 'v*'  # Trigger on version tags like v1.0.6
 
+# read-only by default; only the release job may write
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Test (offscreen Qt)
@@ -134,10 +138,9 @@ jobs:
     name: Create GitHub Release
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
       # ---------------- Download artifacts ----------------
       - name: Download Linux artifact
         uses: actions/download-artifact@v4
@@ -162,10 +165,8 @@ jobs:
 
       # ---------------- Create GitHub release ----------------
       - name: Create GitHub release
-        uses: ncipollo/release-action@v1
-        with:
-          tag: ${{ github.ref_name }}
-          name: Blueprint Viewer Release ${{ github.ref_name }}
-          body: Automated release including Linux AppImage, Windows .exe, and macOS binary for Blueprint Viewer
-          artifacts: release/*
-          token: ${{ secrets.GH_PAT }} # Fine-grained token with Contents: Read & Write + Actions: Read & Write
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" release/* --verify-tag --title "Blueprint Viewer $TAG" --notes "Linux AppImage, Windows .exe and macOS (Apple Silicon) binary. See the README for how to run each." --generate-notes
