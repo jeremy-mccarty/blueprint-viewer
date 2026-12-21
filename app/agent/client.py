@@ -1,4 +1,5 @@
 """Find and talk to a running app's control channel (stdlib only)."""
+import getpass
 import itertools
 import json
 import os
@@ -11,7 +12,8 @@ _ids = itertools.count(1)
 
 def default_path() -> Path:
     runtime = os.environ.get("XDG_RUNTIME_DIR")
-    base = Path(runtime) / "blueprint-viewer" if runtime else Path(tempfile.gettempdir()) / f"blueprint-viewer-{os.getuid()}"
+    user = os.getuid() if hasattr(os, "getuid") else getpass.getuser()
+    base = Path(runtime) / "blueprint-viewer" if runtime else Path(tempfile.gettempdir()) / f"blueprint-viewer-{user}"
     return base / "control.json"
 
 

@@ -41,7 +41,8 @@ class Control(QObject):
         os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
         info = {"host": "127.0.0.1", "port": self.server.serverPort(), "token": self.token, "pid": os.getpid()}
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        os.fchmod(fd, 0o600)
+        if hasattr(os, "fchmod"):  # not on Windows before Python 3.13
+            os.fchmod(fd, 0o600)
         with os.fdopen(fd, "w") as f:
             json.dump(info, f)
         return path
