@@ -8,7 +8,15 @@ Visualize Unreal Engine Blueprints and Material nodes as interactive graphs. Des
 
 ## Download
 
-Grab the latest build for your OS from the [Releases page](https://github.com/jeremy-mccarty/blueprint-viewer/releases/latest): Linux, Windows or macOS. No Python needed.
+Grab the latest build from the [Releases page](https://github.com/jeremy-mccarty/blueprint-viewer/releases/latest). No Python needed.
+
+| OS | File | To run |
+|---|---|---|
+| Linux (x86_64) | `BlueprintViewer-linux.AppImage` | `chmod +x BlueprintViewer-linux.AppImage`, then `./BlueprintViewer-linux.AppImage` |
+| Windows | `BlueprintViewer-Windows.exe` | Double-click. The build is unsigned: if SmartScreen warns, choose **More info** > **Run anyway**. |
+| macOS (Apple Silicon) | `BlueprintViewer-macOS` | `chmod +x BlueprintViewer-macOS`, `xattr -d com.apple.quarantine BlueprintViewer-macOS` (the build is unsigned), then `./BlueprintViewer-macOS` |
+
+On Linux, the AppImage needs FUSE 2 (`libfuse2`, or `libfuse2t64` on Ubuntu 24.04+). If Qt reports that the xcb platform plugin cannot load, install `libxcb-cursor0`.
 
 ## Features
 
@@ -20,7 +28,7 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 - Hover a pin for its type, default and connections; hover a wire to highlight it and see `Source.Pin -> Target.Pin`. Click a wire to select both end nodes, double-click a pin to select everything linked to it, `Alt`+click a node to select its whole connected chain.
 - Comment boxes, node hover/selection highlights, and a minimap.
 - Search nodes by name, class or pin.
-- Single UE5-style dark theme ("Editor"), defined by tokens in `app/themes/editor.json` (add another JSON there to add a theme).
+- Single UE5-style dark theme ("Editor"), defined by tokens in `app/themes/editor.json` (edit it to restyle).
 - Offline, rule-based code panel (C++, AngelScript, Verse-style) with Copy. Heuristic: expect edits.
   Output follows Unreal's brace style by default (Allman: `{` on its own line, 4 spaces, braces on every body, lines
   wrapped at 100 cols); a dropdown switches C++/AngelScript to compact attached braces (LLVM style). The choice is remembered.
@@ -35,7 +43,7 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 - Click a node to highlight the code lines it produced; click a code line to select its node.
 - Window layout, code dialect and brace style are remembered (View > Reset layout restores defaults).
 - Export the graph as PNG or SVG; recent snippets under File > Recent.
-- Clipboard detection offers to render a freshly copied Blueprint.
+- Clipboard detection offers to render a freshly copied Blueprint or Material; View > Auto-render clipboard renders it without asking.
 - Built with PySide6 (Qt).
 
 ## Usage
@@ -43,7 +51,7 @@ Grab the latest build for your OS from the [Releases page](https://github.com/je
 1. Paste your Blueprint text into the text area.
 2. Click **Render**.
 3. Zoom with the mouse wheel and pan by dragging. Press `F` to fit.
-4. Click **Clear** to reset the text and canvas.
+4. Click **Clear** to empty the text box (the graph stays until the next render).
 5. Shortcuts: `Ctrl+Return` render, `Ctrl+V` paste and render, `Ctrl+F` search, `F` fit, `Ctrl+E` export PNG, `Ctrl+A` select all, `Delete` remove selected, `Ctrl+Z` / `Ctrl+Shift+Z` (or `Ctrl+Y`) undo/redo node moves and deletes.
 6. Drag on empty canvas to rubber-band select (`Shift`/`Ctrl` adds). Pan with middle-drag, right-drag, or `Space` + drag.
 7. Drop a text file (or dragged text) onto the window to load and render it.
@@ -92,9 +100,10 @@ Details, the control protocol and its security notes, and the JSON test plans: [
 
 ## Build
 
-Make a standalone executable with PyInstaller. The result lands in `release/`. Onefile PySide6 builds are roughly 80-150 MB and start in a few seconds. Only the Linux flow was exercised locally; Windows and macOS builds run in CI only.
+Make a standalone executable with PyInstaller. `build.py` smoke-tests that the binary starts, then puts it in `release/` (an AppImage on Linux, which needs network access to fetch linuxdeploy). Onefile PySide6 builds are roughly 80-150 MB and start in a few seconds. Only the Linux flow was exercised locally; Windows and macOS builds run in CI only.
 
 ```bash
+pip install -r requirements-dev.txt
 python build.py   # or see .github/workflows/build.yml for the raw pyinstaller flags
 ```
 

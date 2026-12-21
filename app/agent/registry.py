@@ -1,5 +1,4 @@
 """One registry of commands. Menus, buttons, the CLI, the control channel and MCP all run commands from here."""
-import importlib
 from dataclasses import dataclass
 
 REGISTRY: dict = {}
@@ -85,4 +84,5 @@ def describe() -> list:
 
 
 def load_all():
-    importlib.import_module("app.agent.commands")
+    # a plain import: PyInstaller cannot see modules imported by name, so the frozen app would lack it
+    import app.agent.commands  # noqa: F401

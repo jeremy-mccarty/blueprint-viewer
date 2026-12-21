@@ -50,6 +50,10 @@ PYINSTALLER_ARGS = [
 print("Building executable with PyInstaller...")
 subprocess.run(PYINSTALLER_ARGS, check=True)
 
+# ---------------- Smoke test the frozen binary ----------------
+exe = os.path.join(DIST_DIR, APP_NAME + (".exe" if sys.platform.startswith("win") else ""))
+subprocess.run([sys.executable, os.path.join(BASE_DIR, "tests", "smoke_binary.py"), exe], check=True)
+
 # ---------------- Copy artifacts to release folder ----------------
 if sys.platform.startswith("win"):
     exe_name = f"{APP_NAME}.exe"
