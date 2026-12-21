@@ -2,6 +2,7 @@
 
 Usage: python tests/smoke_binary.py dist/BlueprintViewer[.exe]
 """
+import json
 import os
 import subprocess
 import sys
@@ -11,10 +12,20 @@ import time
 control = os.path.join(tempfile.mkdtemp(), "control.json")
 env = {**os.environ, "QT_QPA_PLATFORM": "offscreen"}
 proc = subprocess.Popen([os.path.abspath(sys.argv[1]), "--control", "--control-file", control], env=env)
+
+
+def ready():  # the file appears before its contents are written
+    try:
+        with open(control) as f:
+            return "port" in json.load(f)
+    except (OSError, ValueError):
+        return False
+
+
 deadline = time.time() + 90
-while not os.path.exists(control) and proc.poll() is None and time.time() < deadline:
+while not ready() and proc.poll() is None and time.time() < deadline:
     time.sleep(0.5)
-ok = os.path.exists(control) and proc.poll() is None
+ok = ready() and proc.poll() is None
 if ok:  # ask it to quit: killing a onefile bootloader can leave its child running
     subprocess.run([sys.executable, "-m", "app.cli", "send", "app.quit", "--control-file", control], check=True)
 try:
